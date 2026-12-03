@@ -1,7 +1,7 @@
 [
   { "id": "jsdelivr-npm", "category": "libraries", "icon": "fab fa-npm", "name": "jsDelivr npm", "prefix": "/npm/", "upstream": "https://cdn.jsdelivr.net/npm/", "example": "vue@3/dist/vue.global.prod.js", "rewriteTypes": [] },
   { "id": "jsdelivr-github", "category": "libraries", "icon": "fab fa-github", "name": "jsDelivr GitHub", "prefix": "/gh/", "upstream": "https://cdn.jsdelivr.net/gh/", "example": "vuejs/core@v3.5.13/README.md", "rewriteTypes": [] },
-  { "id": "cdnjs", "category": "libraries", "icon": "el-cloudy", "name": "cdnjs", "prefix": "/libraries/cdnjs/", "upstream": "https://cdnjs.cloudflare.com/ajax/libs/", "example": "jquery/3.7.1/jquery.min.js", "rewriteTypes": [] },
+  { "id": "cdnjs", "category": "libraries", "icon": "el-cloudy", "name": "cdnjs", "prefix": "/ajax/libs/", "upstream": "https://cdnjs.loli.net/ajax/libs/", "example": "jquery/3.7.1/jquery.min.js", "rewriteTypes": [], "directory": true },
   { "id": "google-libraries", "category": "libraries", "icon": "fab fa-google", "name": "Google Hosted Libraries", "prefix": "/libraries/google/", "upstream": "https://ajax.googleapis.com/ajax/libs/", "example": "jquery/3.7.1/jquery.min.js", "rewriteTypes": [] },
   { "id": "google-fonts", "category": "fonts", "icon": "fab fa-google", "name": "Google Fonts CSS", "prefix": "/fonts/google/", "upstream": "https://fonts.googleapis.com/", "example": "css2?family=Roboto:wght@400;500;700&display=swap", "rewriteTypes": ["text/css"] },
   { "id": "google-font-files", "parent": "google-fonts", "category": "fonts", "icon": "fab fa-google", "name": "Google Fonts Files", "prefix": "/fonts/google/files/", "upstream": "https://fonts.gstatic.com/", "example": "s/", "rewriteTypes": [] },

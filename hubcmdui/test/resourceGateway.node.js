@@ -63,6 +63,20 @@ test('jsDelivr /npm is distinct from the npm registry', async t => {
   assert.equal(target, 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js');
 });
 
+test('cdnjs /ajax/libs renders upstream directory JSON with MirrorDock styling', async t => {
+  let target;
+  const base = await start(t, async url => {
+    target = url.toString();
+    return new Response(JSON.stringify([{ name: 'jquery', type: 'directory', mtime: '2026-01-01T00:00:00Z' }, { name: 'README.txt', type: 'file', size: 12 }]), { headers: { 'Content-Type': 'application/json' } });
+  });
+  const response = await fetch(base + '/ajax/libs/');
+  const html = await response.text();
+  assert.equal(target, 'https://cdnjs.loli.net/ajax/libs/');
+  assert.match(html, /MirrorDock/);
+  assert.match(html, /\/ajax\/libs\/jquery\//);
+  assert.match(html, /README\.txt/);
+});
+
 test('binary range responses retain bytes and Content-Range', async t => {
   let range;
   const base = await start(t, async (url, options) => { range = options.headers.get('range'); return new Response(new Uint8Array([0, 255, 80, 75]), { status: 206, headers: { 'Content-Type': 'application/octet-stream', 'Content-Range': 'bytes 0-3/100', 'Accept-Ranges': 'bytes' } }); });

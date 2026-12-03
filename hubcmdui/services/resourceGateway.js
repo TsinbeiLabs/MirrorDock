@@ -7,6 +7,48 @@ const responseHeaders = ['content-type', 'cache-control', 'expires', 'last-modif
 const maxMetadataBytes = 32 * 1024 * 1024;
 const routes = [...catalog].sort((a, b) => b.prefix.length - a.prefix.length);
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+}
+
+function formatDirectoryDate(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC');
+}
+
+function formatDirectorySize(value) {
+  if (!Number.isFinite(value)) return '—';
+  const units = ['B', 'KiB', 'MiB', 'GiB'];
+  let size = value;
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit += 1; }
+  return `${unit ? size.toFixed(1) : size} ${units[unit]}`;
+}
+
+function directoryPage({ origin, pathname, items, sortColumn, sortOrder }) {
+  const sorted = [...items].sort((left, right) => {
+    if (left.type !== right.type) return left.type === 'directory' ? -1 : 1;
+    let comparison = 0;
+    if (sortColumn === 'S') comparison = (left.size || 0) - (right.size || 0);
+    else if (sortColumn === 'M') comparison = new Date(left.mtime || 0) - new Date(right.mtime || 0);
+    else comparison = String(left.name || '').localeCompare(String(right.name || ''), 'en', { numeric: true });
+    return sortOrder === 'D' ? comparison * -1 : comparison;
+  });
+  const nextOrder = column => sortColumn === column && sortOrder === 'A' ? 'D' : 'A';
+  const indicator = column => sortColumn === column ? (sortOrder === 'A' ? ' ↑' : ' ↓') : '';
+  const parent = pathname.replace(/[^/]+\/$/, '') || '/';
+  const rows = [`<tr><td><a href="${escapeHtml(parent)}">← Parent directory</a></td><td>—</td><td>—</td></tr>`, ...sorted.map(item => {
+    const name = String(item.name || '');
+    const isDirectory = item.type === 'directory';
+    const href = `${pathname}${encodeURIComponent(name)}${isDirectory ? '/' : ''}`;
+    return `<tr><td><a href="${escapeHtml(href)}">${escapeHtml(name)}${isDirectory ? '/' : ''}</a></td><td>${isDirectory ? 'Directory' : escapeHtml(formatDirectorySize(item.size))}</td><td>${escapeHtml(formatDirectoryDate(item.mtime))}</td></tr>`;
+  })].join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cdnjs · MirrorDock</title><style>
+:root{color-scheme:light;--page:#f7f9fc;--surface:#fff;--surface-2:#eef3f8;--text:#101827;--muted:#5f6b7a;--primary:#2f80ed;--border:#d7e0ea}*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:15px/1.6 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.shell{max-width:1120px;margin:0 auto;padding:32px 24px 64px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:48px}.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-weight:650;font-size:20px}.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;color:var(--primary);font-weight:800}.topbar a:last-child{color:var(--muted);text-decoration:none}.eyebrow{color:var(--primary);font-size:13px;font-weight:650;letter-spacing:.04em}.hero{margin-bottom:28px}.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.12;margin:8px 0}.hero p{color:var(--muted);margin:0}.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;margin:24px 0}.crumbs a{color:var(--primary);text-decoration:none}.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;background:var(--surface-2);color:var(--muted);font-size:13px}.panel-head a{color:var(--primary);text-decoration:none}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:15px 22px;border-bottom:1px solid var(--border)}th{font-size:12px;color:var(--muted);font-weight:650}td:first-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}td a{color:var(--text);text-decoration:none}td a:hover{color:var(--primary)}tr:last-child td{border-bottom:0}.footer{color:var(--muted);font-size:12px;margin-top:20px}.footer a{color:var(--primary);text-decoration:none}@media(max-width:640px){.shell{padding:20px 14px 40px}.topbar{margin-bottom:32px}.topbar a:last-child{display:none}.panel-head{align-items:flex-start;flex-direction:column}}
+</style></head><body><main class="shell"><nav class="topbar"><a class="brand" href="${escapeHtml(origin)}/"><span class="brand-mark">M</span><span>MirrorDock</span></a><a href="${escapeHtml(origin)}/resources">Resource mirror</a></nav><section class="hero"><div class="eyebrow">CDNJS LIBRARY MIRROR</div><h1>Public file directory</h1><p>Browse cached frontend libraries through MirrorDock.</p></section><nav class="crumbs"><a href="/ajax/libs/">/ajax/libs/</a><span>${escapeHtml(pathname.slice('/ajax/libs/'.length))}</span></nav><section class="panel"><div class="panel-head"><span>${sorted.length} entries</span><span><a href="?C=N&O=${nextOrder('N')}">Name${indicator('N')}</a> · <a href="?C=S&O=${nextOrder('S')}">Size${indicator('S')}</a> · <a href="?C=M&O=${nextOrder('M')}">Modified${indicator('M')}</a></span></div><div class="table-wrap"><table><thead><tr><th>File name</th><th>Size</th><th>Modified</th></tr></thead><tbody>${rows}</tbody></table></div></section><p class="footer">Powered by <a href="${escapeHtml(origin)}/">MirrorDock</a> · Upstream cdnjs</p></main></body></html>`;
+}
+
 function localURL(upstream, origin) {
   const parsed = new URL(upstream);
   const match = routes.find(route => {
@@ -78,6 +120,15 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
       for (const key of responseHeaders) if (upstream.headers.has(key)) res.setHeader(key, upstream.headers.get(key));
       // Native fetch can decode a response; do not forward an encoded length or encoding.
       const type = (upstream.headers.get('content-type') || '').split(';')[0].trim();
+      if (route.directory && req.method === 'GET' && incoming.pathname.endsWith('/') && type === 'application/json') {
+        const data = JSON.parse(await readMetadata(upstream.body));
+        const urlSort = incoming.searchParams.get('C');
+        const urlOrder = incoming.searchParams.get('O');
+        const html = directoryPage({ origin, pathname: incoming.pathname, items: Array.isArray(data) ? data : [], sortColumn: ['N', 'S', 'M'].includes(urlSort) ? urlSort : 'N', sortOrder: urlOrder === 'D' ? 'D' : 'A' });
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:");
+        res.writeHead(upstream.status); res.end(html); return true;
+      }
       if (type === 'text/html') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
       const rewrite = req.method === 'GET' && upstream.status === 200 && route.rewriteTypes.includes(type);
       if (rewrite) {
