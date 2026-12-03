@@ -68,7 +68,7 @@
       </el-form>
 
       <div class="login-foot">
-        <i class="fas fa-shield-halved"></i>
+         <el-icon><Lock /></el-icon>
         {{ t('login.encryptedHint') }}
       </div>
     </el-card>

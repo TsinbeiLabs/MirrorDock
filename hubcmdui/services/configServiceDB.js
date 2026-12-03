@@ -123,25 +123,25 @@ class ConfigServiceDB {
           text: "首页",
           link: "/",
           newTab: false,
-          icon: "fa-solid fa-house"
+           icon: "home"
         },
         {
           text: "介绍",
           link: "https://docker-proxy-desc.vercel.app/",
           newTab: true,
-          icon: "fa-solid fa-book-open"
+           icon: "book-open"
         },
         {
           text: "推广",
           link: "https://dqzboy.github.io/proxyui/zanzhu",
           newTab: false,
-          icon: "fa-solid fa-bullhorn"
+           icon: "bullhorn"
         },
         {
           text: "GitHub",
           link: "https://github.com/dqzboy/hubcmdui",
           newTab: true,
-          icon: "fa-brands fa-github"
+           icon: "github"
         }
       ],
       monitoringConfig: {
@@ -370,7 +370,7 @@ class ConfigServiceDB {
       {
         registry_id: 'quay',
         name: 'Quay.io',
-        icon: 'fas fa-cube',
+         icon: 'el-box',
         color: '#40B4E5',
         prefix: 'quay.io',
         description: 'Red Hat Quay 容器镜像仓库',
@@ -392,7 +392,7 @@ class ConfigServiceDB {
       {
         registry_id: 'k8s',
         name: 'Kubernetes Registry',
-        icon: 'fas fa-dharmachakra',
+         icon: 'el-connection',
         color: '#326CE5',
         prefix: 'registry.k8s.io',
         description: 'Kubernetes 官方镜像仓库',
@@ -414,7 +414,7 @@ class ConfigServiceDB {
       {
         registry_id: 'elastic',
         name: 'Elastic Container Registry',
-        icon: 'fas fa-bolt',
+         icon: 'el-lightning',
         color: '#FEC514',
         prefix: 'docker.elastic.co',
         description: 'Elastic 官方镜像仓库',
@@ -425,7 +425,7 @@ class ConfigServiceDB {
       {
         registry_id: 'nvcr',
         name: 'NVIDIA Container Registry',
-        icon: 'fas fa-microchip',
+         icon: 'el-cpu',
         color: '#76B900',
         prefix: 'nvcr.io',
         description: 'NVIDIA GPU 容器镜像仓库',

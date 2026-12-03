@@ -3,12 +3,12 @@ import resourceCatalog from '../lib/resourceCatalog.json'
 const registries = [
   { registryId: 'docker-hub', name: 'Docker Hub', icon: 'fab fa-docker', color: '#2496ed', prefix: 'docker.io' },
   { registryId: 'ghcr', name: 'GHCR', icon: 'fab fa-github', color: '#7c4dff', prefix: 'ghcr.io' },
-  { registryId: 'quay', name: 'Quay', icon: 'fas fa-cube', color: '#40b4e5', prefix: 'quay.io' },
-  { registryId: 'k8s', name: 'Kubernetes', icon: 'fas fa-dharmachakra', color: '#326ce5', prefix: 'registry.k8s.io' },
+  { registryId: 'quay', name: 'Quay', icon: 'el-box', color: '#40b4e5', prefix: 'quay.io' },
+  { registryId: 'k8s', name: 'Kubernetes', icon: 'el-connection', color: '#326ce5', prefix: 'registry.k8s.io' },
   { registryId: 'gcr', name: 'Google Container Registry', icon: 'fab fa-google', color: '#4285f4', prefix: 'gcr.io' },
   { registryId: 'mcr', name: 'Microsoft Container Registry', icon: 'fab fa-microsoft', color: '#0078d4', prefix: 'mcr.microsoft.com' },
-  { registryId: 'elastic', name: 'Elastic', icon: 'fas fa-bolt', color: '#fec514', prefix: 'docker.elastic.co' },
-  { registryId: 'nvcr', name: 'NVIDIA NGC', icon: 'fas fa-microchip', color: '#76b900', prefix: 'nvcr.io' }
+  { registryId: 'elastic', name: 'Elastic', icon: 'el-lightning', color: '#fec514', prefix: 'docker.elastic.co' },
+  { registryId: 'nvcr', name: 'NVIDIA NGC', icon: 'el-cpu', color: '#76b900', prefix: 'nvcr.io' }
 ]
 
 const containers = [

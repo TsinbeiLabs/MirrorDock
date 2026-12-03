@@ -4,13 +4,13 @@
     <div v-if="error" class="resource-error" role="alert">{{ error }}<el-button @click="load">{{ t('common.refresh') }}</el-button></div>
     <div class="resource-services" v-loading="loading">
       <button v-for="service in services" :key="service.id" class="service-item" :class="{ selected: selected?.id === service.id }" @click="select(service)">
-        <span class="service-icon"><i v-if="service.icon" :class="service.icon" aria-hidden="true"></i><el-icon v-else><component :is="icons[service.category]" /></el-icon></span>
+        <span class="service-icon"><el-icon v-if="isElementIcon(service.icon)"><component :is="elementIcon(service.icon)" /></el-icon><i v-else-if="service.icon" :class="service.icon" aria-hidden="true"></i><el-icon v-else><component :is="icons[service.category]" /></el-icon></span>
         <span class="service-text"><strong>{{ service.name }}</strong><code>{{ service.prefix }}</code></span>
         <el-icon><ArrowRight /></el-icon>
       </button>
     </div>
     <section v-if="selected" class="resource-detail">
-      <div class="detail-header"><span class="service-icon"><i v-if="selected.icon" :class="selected.icon" aria-hidden="true"></i><el-icon v-else><component :is="icons[selected.category]" /></el-icon></span><div><h2>{{ selected.name }}</h2><span>{{ upstreamHost }}</span></div></div>
+      <div class="detail-header"><span class="service-icon"><el-icon v-if="isElementIcon(selected.icon)"><component :is="elementIcon(selected.icon)" /></el-icon><i v-else-if="selected.icon" :class="selected.icon" aria-hidden="true"></i><el-icon v-else><component :is="icons[selected.category]" /></el-icon></span><div><h2>{{ selected.name }}</h2><span>{{ upstreamHost }}</span></div></div>
       <div class="resource-routes"><code>{{ selected.prefix }}</code><code v-for="child in children" :key="child.id">{{ child.prefix }}</code></div>
       <el-form label-position="top" @submit.prevent>
         <el-form-item :label="t('resources.path')"><el-input v-model="path" spellcheck="false" :placeholder="selected.example" /></el-form-item>
@@ -26,7 +26,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Box, Reading, Document, User, Collection, ArrowRight, CopyDocument } from '@element-plus/icons-vue'
+import { Box, Reading, Document, User, Collection, ArrowRight, CopyDocument, Connection, Lightning, Cpu, Cloudy } from '@element-plus/icons-vue'
 import { getResourceCatalog } from '../services'
 
 const props = defineProps({ category: { type: String, default: '' } })
@@ -38,6 +38,9 @@ const error = ref('')
 const selected = ref(null)
 const path = ref('')
 const icons = { packages: Box, fonts: Reading, libraries: Collection, source: Document, avatars: User }
+const elementIcons = { 'el-box': Box, 'el-connection': Connection, 'el-lightning': Lightning, 'el-cpu': Cpu, 'el-user': User, 'el-cloudy': Cloudy }
+function isElementIcon(icon) { return Boolean(elementIcons[icon]) }
+function elementIcon(icon) { return elementIcons[icon] || Box }
 const services = computed(() => catalog.value.filter(service => !service.parent && service.category === (props.category || localCategory.value)))
 const upstreamHost = computed(() => selected.value ? new URL(selected.value.upstream).host : '')
 const children = computed(() => catalog.value.filter(service => service.parent === selected.value?.id))

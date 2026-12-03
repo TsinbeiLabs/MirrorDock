@@ -85,7 +85,8 @@
           <!-- 卡片头：图标 + 名称 + 状态 -->
           <div class="reg-head">
             <div class="reg-icon" :style="{ background: r.color || '#3b82f6' }">
-              <i v-if="r.iconClass" :class="r.iconClass" />
+              <el-icon v-if="isElementIcon(r.iconClass)"><component :is="elementIcon(r.iconClass)" /></el-icon>
+              <i v-else-if="r.iconClass" :class="r.iconClass" />
               <el-icon v-else><Box /></el-icon>
             </div>
             <div class="reg-meta">
@@ -111,7 +112,7 @@
             />
           </div>
           <div v-if="!r.enabled && !r.proxyUrl" class="row-hint warn">
-            <i class="fas fa-exclamation-triangle"></i> {{ t('basic.fillProxyFirst') }}
+             <el-icon><WarningFilled /></el-icon> {{ t('basic.fillProxyFirst') }}
           </div>
 
           <!-- 代理地址 -->
@@ -141,7 +142,7 @@
               <el-icon><Check /></el-icon> {{ t('common.save') }}
             </el-button>
             <span v-if="!r.proxyUrl" class="empty-warn">
-              <i class="fas fa-info-circle"></i> {{ t('basic.proxyEmpty') }}
+               <el-icon><InfoFilled /></el-icon> {{ t('basic.proxyEmpty') }}
             </span>
           </div>
         </div>
@@ -154,7 +155,7 @@
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Picture, Check, Box, Files, View } from '@element-plus/icons-vue'
+import { Picture, Check, Box, Files, View, WarningFilled, InfoFilled, Connection, Lightning, Cpu } from '@element-plus/icons-vue'
 import {
   getConfig,
   saveConfig,
@@ -172,6 +173,14 @@ const loadingReg = ref(false)
 const loadingLogo = ref(false)
 const loadingLanding = ref(false)
 const savingId = ref(null)
+const elementIcons = { 'el-box': Box, 'el-connection': Connection, 'el-lightning': Lightning, 'el-cpu': Cpu }
+const registryIconDefaults = { quay: 'el-box', k8s: 'el-connection', elastic: 'el-lightning', nvcr: 'el-cpu' }
+function normalizedIcon(registry) {
+  const icon = registry.iconClass || registry.icon || ''
+  return icon.startsWith('fas ') || icon.startsWith('far ') ? (registryIconDefaults[registry.registryId] || 'el-box') : icon
+}
+function isElementIcon(icon) { return Boolean(elementIcons[icon]) }
+function elementIcon(icon) { return elementIcons[icon] || Box }
 
 // 前台落地页展示开关：默认开启；初次加载失败按"开启"展示开关，避免管理员误以为坏了。
 const landingVisible = ref(true)
@@ -216,7 +225,7 @@ async function loadRegistries() {
       ...r,
       registryId: r.registryId || r.registry_id,
       proxyUrl: r.proxyUrl || r.proxy_url || '',
-      iconClass: r.iconClass || r.icon,
+       iconClass: normalizedIcon({ ...r, registryId: r.registryId || r.registry_id }),
       enabled: !!r.enabled
     }))
   } catch (e) {
