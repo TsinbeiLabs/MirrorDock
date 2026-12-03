@@ -81,6 +81,8 @@ function formatBytes(bps) {
 .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .metric-value.mini { font-size: 13px; word-break: break-all; line-height: 1.4; }
 .speed-bar { margin-bottom: 12px; }
+.speed-bar :deep(.el-progress-bar__outer) { background: var(--md-primary-container); border-radius: 999px; }
+.speed-bar :deep(.el-progress-bar__inner) { border-radius: 999px; }
 .fallback-alert { margin-bottom: 12px; }
 .speed-hint { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .speed-hint .el-icon { color: var(--muted-2); }

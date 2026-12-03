@@ -103,8 +103,8 @@
           <el-tab-pane name="speed">
             <template #label><span class="tab-label"><el-icon><Odometer /></el-icon> {{ t('network.tabSpeed') }}</span></template>
             <div class="console-wrap">
-              <div class="nt-form console-bar">
-                <el-select v-model="forms.speed.url" class="grow" filterable allow-create default-first-option :placeholder="t('network.speedPlaceholder')">
+              <div class="nt-form console-bar speed-console-bar">
+                <el-select v-model="forms.speed.url" class="grow" :placeholder="t('network.speedPlaceholder')">
                   <el-option v-for="u in speedPresets" :key="u.value" :label="u.label" :value="u.value" />
                 </el-select>
                 <el-button type="primary" :loading="running.speed" @click="run('speed')">
@@ -213,30 +213,29 @@ async function run(type) {
   border: none;
   margin: 0 0 18px;
   background: var(--bg-card-2);
-  border-radius: 14px;
-  padding: 6px;
+  border-radius: 12px;
+  padding: 4px;
 }
-.nt-tabs :deep(.el-tabs__nav) { border: none !important; display: flex; gap: 4px; }
+.nt-tabs :deep(.el-tabs__nav-wrap::after) { display: none; }
+.nt-tabs :deep(.el-tabs__nav) { border: none !important; display: flex; gap: 2px; }
 .nt-tabs :deep(.el-tabs__item) {
   border: none !important;
-  border-radius: 10px;
-  height: 36px;
-  line-height: 36px;
-  padding: 0 18px !important;
+  border-radius: 8px;
+  height: 40px;
+  line-height: 40px;
+  padding: 0 16px !important;
   color: var(--fg-2);
   font-weight: 600;
   font-size: 13px;
-  transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+  transition: background .18s ease, color .18s ease;
 }
 .nt-tabs :deep(.el-tabs__item:hover) {
   color: var(--fg);
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--bg-hover);
 }
 .nt-tabs :deep(.el-tabs__item.is-active) {
-  background: var(--bg-card);
-  color: var(--accent);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, .10);
-  transform: translateY(-1px);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
 }
 .nt-tabs :deep(.el-tabs__active-bar) { display: none; }
 .nt-tabs :deep(.el-tabs__content) { padding-top: 2px; }
@@ -255,10 +254,9 @@ async function run(type) {
   display: flex;
   gap: 10px;
   align-items: center;
-  background: var(--bg-card-2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
 .nt-form.console-bar .grow {
   flex: 1 1 auto;
@@ -266,6 +264,8 @@ async function run(type) {
   max-width: 100%;
 }
 .nt-form.console-bar .port { width: 120px; flex: 0 0 auto; }
+.nt-form.console-bar .el-select { min-width: 0; }
+.nt-form.console-bar .el-select :deep(.el-select__wrapper) { border-radius: 4px; }
 
 /* 空状态提示 */
 .empty-hint {
@@ -282,7 +282,7 @@ async function run(type) {
 .empty-hint .el-icon { font-size: 18px; color: var(--accent); }
 
 @media (max-width: 640px) {
-  .nt-tabs :deep(.el-tabs__item) { padding: 0 12px !important; font-size: 12px; }
+  .nt-tabs :deep(.el-tabs__item) { padding: 0 10px !important; font-size: 12px; }
   .console-wrap { max-width: 100%; }
   .nt-form.console-bar { flex-wrap: wrap; }
   .nt-form.console-bar .el-button { width: 100%; }
