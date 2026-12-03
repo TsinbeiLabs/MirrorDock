@@ -88,10 +88,10 @@ export default {
     "user": "用戶中心"
   },
   "layout": {
-    "brandName": "Docker 鏡像加速服務",
+    "brandName": "MirrorDock 鏡像服務",
     "brandSub": "後台管理",
     "logout": "退出登錄",
-    "footer": "© {year} Docker 鏡像加速服務",
+    "footer": "© {year} MirrorDock 鏡像服務",
     "github": "GitHub",
     "themeLight": "淺色",
     "themeDark": "深色",
@@ -100,7 +100,7 @@ export default {
     "themeSwitched": "主題已切換"
   },
   "login": {
-    "brandSub": "Docker 鏡像代理加速系統 · 管理控制台",
+    "brandSub": "MirrorDock 多源鏡像服務 · 管理控制台",
     "username": "用戶名",
     "password": "密碼",
     "captcha": "驗證碼",

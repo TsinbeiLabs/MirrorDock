@@ -4,20 +4,20 @@
 
 <div style="text-align: center">
   <p align="center">
-  <img src="./hubcmdui/src/public/images/docker-proxy.svg" width="200px" height="200px" alt="Docker Proxy Logo">
+   <img src="./hubcmdui/src/public/images/mirrordock.svg" width="200px" height="200px" alt="MirrorDock Logo">
       <br>
-      <i>自建Docker镜像加速服务，一键部署Docker、K8s、Quay、Ghcr、Mcr、elastic、nvcr等镜像加速\管理服务.</i>
+       <i>多源资源镜像服务，一键部署并管理 Docker、Kubernetes、Quay、GHCR、MCR、Elastic、NVIDIA NGC 等镜像源.</i>
   </p>
 </div>
 
 <div align="center">
 
 [![Auth](https://img.shields.io/badge/Auth-dqzboy-ff69b4)](https://github.com/dqzboy)
-[![GitHub contributors](https://img.shields.io/github/contributors/dqzboy/Docker-Proxy)](https://github.com/dqzboy/Docker-Proxy/graphs/contributors)
-[![GitHub Issues](https://img.shields.io/github/issues/dqzboy/Docker-Proxy.svg)](https://github.com/dqzboy/Docker-Proxy/issues)
-[![GitHub Pull Requests](https://img.shields.io/github/stars/dqzboy/Docker-Proxy)](https://github.com/dqzboy/Docker-Proxy)
-[![HitCount](https://views.whatilearened.today/views/github/dqzboy/Docker-Proxy.svg)](https://github.com/dqzboy/Docker-Proxy)
-[![GitHub license](https://img.shields.io/github/license/dqzboy/Docker-Proxy)](https://github.com/dqzboy/Docker-Proxy/blob/main/LICENSE)
+[![GitHub contributors](https://img.shields.io/github/contributors/TsinbeiLabs/MirrorDock)](https://github.com/TsinbeiLabs/MirrorDock/graphs/contributors)
+[![GitHub Issues](https://img.shields.io/github/issues/TsinbeiLabs/MirrorDock.svg)](https://github.com/TsinbeiLabs/MirrorDock/issues)
+[![GitHub Pull Requests](https://img.shields.io/github/stars/TsinbeiLabs/MirrorDock)](https://github.com/TsinbeiLabs/MirrorDock)
+[![HitCount](https://views.whatilearened.today/views/github/TsinbeiLabs/MirrorDock.svg)](https://github.com/TsinbeiLabs/MirrorDock)
+[![GitHub license](https://img.shields.io/github/license/TsinbeiLabs/MirrorDock)](https://github.com/TsinbeiLabs/MirrorDock/blob/main/LICENSE)
 
 📢 <a href="https://t.me/+ghs_XDp1vwxkMGU9" style="font-size: 15px;">交流群</a>  | [交流社区](https://www.dqzboy.com/community/)
 
@@ -75,13 +75,13 @@ yum -y install curl
 apt -y install curl
 
 # 国外环境
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/dqzboy/Docker-Proxy/main/install/DockerProxy_Install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/TsinbeiLabs/MirrorDock/main/install/DockerProxy_Install.sh)"
 
 # 国内环境cdn加速地址
-bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/dqzboy/Docker-Proxy/install/DockerProxy_Install.sh)"
+bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/TsinbeiLabs/MirrorDock/install/DockerProxy_Install.sh)"
 
 # 国内Github代理地址
-bash -c "$(curl -fsSL https://ghp.ci/https://raw.githubusercontent.com/dqzboy/Docker-Proxy/main/install/DockerProxy_Install.sh)"
+bash -c "$(curl -fsSL https://ghp.ci/https://raw.githubusercontent.com/TsinbeiLabs/MirrorDock/main/install/DockerProxy_Install.sh)"
 ```
 
 > 脚本会自动：检查并安装 Docker / Docker Compose；生成随机 `GO_PROXY_ADMIN_TOKEN` 写入 `.env`；可选部署 Nginx / Caddy 反代。
@@ -229,8 +229,8 @@ npm run dev
 
 感谢所有做过贡献的人!
 
-<a href="https://github.com/dqzboy/Docker-Proxy/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=dqzboy/Docker-Proxy" />
+<a href="https://github.com/TsinbeiLabs/MirrorDock/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=TsinbeiLabs/MirrorDock" />
 </a>
 
 ## ❤ 鸣谢
@@ -239,10 +239,10 @@ npm run dev
 项目参考了 [CNCF Distribution](https://distribution.github.io/distribution/) 的镜像代理设计思路。
 
 ## License
-Docker-Proxy is available under the [Apache 2 license](./LICENSE)
+MirrorDock is available under the [Apache 2 license](./LICENSE)
 
 ---
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/chart?repos=dqzboy/Docker-Proxy&type=date&legend=top-left&sealed_token=SfUpnp7CeJMr2_b654YiehUQWQJAbzaTvdQFq8n-EjzvSN6Tl7n6XeO6NJ_ofFH0PIh0f1Toe_deHw_j31JlKL7LcFovwrmo75dW3KntbCxpEaoG8YibZA)](https://www.star-history.com/?repos=dqzboy%2FDocker-Proxy&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/chart?repos=TsinbeiLabs/MirrorDock&type=date&legend=top-left&sealed_token=SfUpnp7CeJMr2_b654YiehUQWQJAbzaTvdQFq8n-EjzvSN6Tl7n6XeO6NJ_ofFH0PIh0f1Toe_deHw_j31JlKL7LcFovwrmo75dW3KntbCxpEaoG8YibZA)](https://www.star-history.com/?repos=TsinbeiLabs%2FMirrorDock&type=date&legend=top-left)

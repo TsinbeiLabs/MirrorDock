@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">MirrorDock</title>
+  <desc id="desc">Two mirrored panels connected by a shared resource route.</desc>
+  <path fill="#2F80ED" d="M18 25h27l18 18H36v42h27L45 103H18z"/>
+  <path fill="#20B8A6" d="M110 25H83L65 43h27v42H65l18 18h27z"/>
+  <path fill="#101827" d="M45 43h38v16H45zM45 69h38v16H45z"/>
+  <path fill="#F7F9FC" d="M57 43h14v42H57z"/>
+</svg>

@@ -272,10 +272,10 @@ class Database {
         const defaultDocs = [
           {
             doc_id: 'welcome',
-            title: '欢迎使用 Docker 镜像代理加速系统',
+            title: '欢迎使用 MirrorDock 多源资源镜像服务',
             content: `## 系统介绍
 
-Docker Proxy 是一套**自建 Docker 镜像代理加速与管理服务**，支持 Docker Hub、GHCR、Quay、K8s、MCR、Elastic、NVCR 等主流上游镜像仓库的一键部署，并通过 Web 管理后台（HubCMD-UI）集中管理代理配置，帮助您加速 Docker 镜像的下载与部署。
+          MirrorDock 是一套**多源资源镜像与代理管理服务**，支持 Docker Hub、GHCR、Quay、Kubernetes、MCR、Elastic、NVIDIA NGC 等主流上游镜像仓库，并通过 Web 管理后台集中管理代理配置，帮助您加速镜像与开发资源的下载。
 
 ## 核心特性
 
@@ -307,7 +307,7 @@ Docker Proxy 是一套**自建 Docker 镜像代理加速与管理服务**，支�
 
 ## 更多信息
 
-更多部署与配置说明，请查看项目文档或访问 GitHub 仓库：https://github.com/dqzboy/Docker-Proxy`,
+          更多部署与配置说明，请查看项目文档或访问 GitHub 仓库：https://github.com/TsinbeiLabs/MirrorDock`,
             published: 1
           },
           {
@@ -461,9 +461,9 @@ docker info
       if (menuCount.count === 0) {
         const defaultMenuItems = [
           // 顶部 GitHub 入口：用户可在后台「菜单管理」自由编辑文字、链接、是否新标签页打开
-          { text: 'GitHub', link: 'https://github.com/dqzboy/Docker-Proxy', icon: 'github', new_tab: 1, sort_order: 1 },
+          { text: 'GitHub', link: 'https://github.com/TsinbeiLabs/MirrorDock', icon: 'github', new_tab: 1, sort_order: 1 },
           // 顶部「介绍」入口：指向项目介绍站点，同样可在后台「菜单管理」自由编辑
-          { text: '介绍', link: 'https://docker-proxy-desc.vercel.app/', icon: 'book-open', new_tab: 1, sort_order: 2 }
+          { text: '介绍', link: 'https://github.com/TsinbeiLabs/MirrorDock#readme', icon: 'book-open', new_tab: 1, sort_order: 2 }
         ];
 
         for (const item of defaultMenuItems) {
@@ -488,8 +488,8 @@ docker info
    */
   async ensureDefaultMenuItems() {
     const builtIn = [
-      { text: 'GitHub', link: 'https://github.com/dqzboy/Docker-Proxy', icon: 'github', new_tab: 1, sort_order: 1 },
-      { text: '介绍', link: 'https://docker-proxy-desc.vercel.app/', icon: 'book-open', new_tab: 1, sort_order: 2 }
+      { text: 'GitHub', link: 'https://github.com/TsinbeiLabs/MirrorDock', icon: 'github', new_tab: 1, sort_order: 1 },
+      { text: '介绍', link: 'https://github.com/TsinbeiLabs/MirrorDock#readme', icon: 'book-open', new_tab: 1, sort_order: 2 }
     ];
     try {
       for (const item of builtIn) {

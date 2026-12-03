@@ -3,8 +3,8 @@
     <button v-if="menuOpen" class="drawer-scrim" :aria-label="t('md3.closeMenu')" @click="menuOpen = false"></button>
     <aside id="workspace-navigation" class="admin-aside" :class="{ 'is-open': menuOpen }">
       <router-link to="/" class="brand" @click="menuOpen = false">
-        <img :src="logo || '/images/docker-proxy.svg'" :alt="t('layout.brandName')" />
-        <span><strong>Docker Proxy</strong></span>
+        <img :src="logo || '/images/mirrordock.svg'" :alt="t('layout.brandName')" />
+        <span><strong>MirrorDock</strong></span>
       </router-link>
       <nav class="side-nav" :aria-label="t('md3.workspace')">
         <section v-for="group in groups" :key="group.label">

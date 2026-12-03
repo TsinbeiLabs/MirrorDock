@@ -10,7 +10,7 @@ const logger = require('../logger');
 const chalk = require('chalk');
 
 async function initializeSystem() {
-  console.log(chalk.blue('🚀 正在初始化 HubCmdUI 系统...\n'));
+  console.log(chalk.blue('🚀 正在初始化 MirrorDock 系统...\n'));
 
   try {
     // 1. 检查并创建必要目录

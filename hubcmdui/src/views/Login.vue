@@ -7,8 +7,8 @@
       </div>
       <!-- 品牌区：使用无文字项目图标 -->
       <div class="brand">
-        <img class="brand-logo" src="/images/docker-proxy.svg" :alt="t('layout.brandName')" />
-        <h1 class="brand-title">HubCmdUI</h1>
+        <img class="brand-logo" src="/images/mirrordock.svg" :alt="t('layout.brandName')" />
+        <h1 class="brand-title">MirrorDock</h1>
         <p class="brand-sub">{{ t('login.brandSub') }}</p>
       </div>
 

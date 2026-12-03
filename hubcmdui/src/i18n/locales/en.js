@@ -88,10 +88,10 @@ export default {
     "user": "User Center"
   },
   "layout": {
-    "brandName": "Docker Image Acceleration",
+    "brandName": "MirrorDock Resource Mirror",
     "brandSub": "Admin Console",
     "logout": "Log Out",
-    "footer": "© {year} Docker Image Acceleration",
+    "footer": "© {year} MirrorDock Resource Mirror",
     "github": "GitHub",
     "themeLight": "Light",
     "themeDark": "Dark",
@@ -100,7 +100,7 @@ export default {
     "themeSwitched": "Theme switched"
   },
   "login": {
-    "brandSub": "Docker Image Proxy Acceleration · Admin Console",
+    "brandSub": "Multi-source resource mirror · Admin Console",
     "username": "Username",
     "password": "Password",
     "captcha": "Captcha",

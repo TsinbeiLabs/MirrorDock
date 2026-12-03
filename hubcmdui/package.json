@@ -1,7 +1,7 @@
 {
-  "name": "hubcmdui",
+  "name": "mirrordock",
   "version": "1.0.0",
-  "description": "Docker镜像代理加速系统",
+  "description": "MirrorDock resource mirror and proxy platform",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/auto-setup.js",

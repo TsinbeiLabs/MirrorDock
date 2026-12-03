@@ -1,7 +1,7 @@
 <template>
   <div v-if="visible === true" class="landing">
     <header class="public-header">
-      <router-link to="/" class="brand"><img :src="logo" alt="Docker Proxy" @error="logo = defaultLogo" /><span>Docker Proxy</span></router-link>
+      <router-link to="/" class="brand"><img :src="logo" alt="MirrorDock" @error="logo = defaultLogo" /><span>MirrorDock</span></router-link>
       <div class="header-actions">
         <span v-if="isPreview" class="preview-chip">{{ t('md3.preview') }}</span>
         <el-dropdown v-if="menuItems.length" trigger="click"><button class="text-button">{{ t('md3.menu') }}<el-icon><ArrowDown /></el-icon></button>
@@ -75,7 +75,7 @@
       </template>
       <ResourceCatalog v-else :category="section" />
     </main>
-    <footer class="public-footer"><span>Docker Proxy</span><a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub <el-icon><TopRight /></el-icon></a></footer>
+    <footer class="public-footer"><span>MirrorDock</span><a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub <el-icon><TopRight /></el-icon></a></footer>
     <button v-if="showBackTop" class="back-top icon-button" :aria-label="t('landing.backToTop')" @click="scrollToTop"><el-icon><Top /></el-icon></button>
   </div>
 </template>
@@ -95,9 +95,9 @@ import ResourceCatalog from './ResourceCatalog.vue'
 const { t } = useI18n()
 const { effective, setMode } = useTheme()
 const isPreview = import.meta.env.MODE === 'mock'
-const defaultLogo = '/images/docker-proxy.svg'
+const defaultLogo = '/images/mirrordock.svg'
 const logo = ref(defaultLogo)
-const githubUrl = ref('https://github.com/dqzboy/Docker-Proxy')
+const githubUrl = ref('https://github.com/TsinbeiLabs/MirrorDock')
 const visible = ref(null)
 const menuItems = ref([])
 const registries = ref([])

@@ -1,4 +1,4 @@
-# HubCmdUI 前端
+# MirrorDock 前端
 
 Vue 3 + Vite。Material Design 3 风格的视觉层保留现有 Element Plus、Vue Router、i18n 和 API 客户端；没有改动 Go 代理服务或后端认证。
 
@@ -18,7 +18,7 @@ npm run dev:mock
 
 ## 视觉约定
 
-- `styles/theme.css` 是颜色、形状、表面和公共控件样式的所有者；蓝色源于既有 `public/images/docker-proxy.svg`。
+- `styles/theme.css` 是颜色、形状、表面和公共控件样式的所有者；品牌色与标识源于 `public/images/mirrordock.svg`。
 - 配置表单采用 outlined 文本字段；搜索与过滤采用 filled 字段。字段有常驻标签、清晰焦点和独立的说明行。
 - 对话框与菜单使用分层表面和中性 elevation；不使用装饰渐变、彩色光晕或毛玻璃。
 - 开关使用 52 × 32 的轨道，关闭时 16px、开启时 24px 的柄；定位由全局主题统一定义。

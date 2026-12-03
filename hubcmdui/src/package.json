@@ -1,9 +1,9 @@
 {
-  "name": "hubcmdui-web",
+  "name": "mirrordock-web",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "HubCmdUI 前端 (Vue 3 + Vite + Element Plus)",
+  "description": "MirrorDock web console (Vue 3 + Vite + Element Plus)",
   "scripts": {
     "dev": "vite",
     "dev:mock": "vite --mode mock --host 127.0.0.1 --port 5174 --strictPort",

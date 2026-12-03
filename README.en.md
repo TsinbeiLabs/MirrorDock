@@ -4,20 +4,20 @@
 
 <div style="text-align: center">
   <p align="center">
-  <img src="./hubcmdui/src/public/images/docker-proxy.svg" width="200px" height="200px" alt="Docker Proxy Logo">
+  <img src="./hubcmdui/src/public/images/mirrordock.svg" width="200px" height="200px" alt="MirrorDock Logo">
       <br>
-      <i>Self-hosted Docker image acceleration service — one-click deployment of image acceleration & management for Docker, K8s, Quay, GHCR, MCR, Elastic, NVCR, and more.</i>
+       <i>Self-hosted resource mirror platform for containers and developer tools, with one-click management for Docker, Kubernetes, Quay, GHCR, MCR, Elastic, NVIDIA NGC, and more.</i>
   </p>
 </div>
 
 <div align="center">
 
 [![Auth](https://img.shields.io/badge/Auth-dqzboy-ff69b4)](https://github.com/dqzboy)
-[![GitHub contributors](https://img.shields.io/github/contributors/dqzboy/Docker-Proxy)](https://github.com/dqzboy/Docker-Proxy/graphs/contributors)
-[![GitHub Issues](https://img.shields.io/github/issues/dqzboy/Docker-Proxy.svg)](https://github.com/dqzboy/Docker-Proxy/issues)
-[![GitHub Pull Requests](https://img.shields.io/github/stars/dqzboy/Docker-Proxy)](https://github.com/dqzboy/Docker-Proxy)
-[![HitCount](https://views.whatilearened.today/views/github/dqzboy/Docker-Proxy.svg)](https://github.com/dqzboy/Docker-Proxy)
-[![GitHub license](https://img.shields.io/github/license/dqzboy/Docker-Proxy)](https://github.com/dqzboy/Docker-Proxy/blob/main/LICENSE)
+[![GitHub contributors](https://img.shields.io/github/contributors/TsinbeiLabs/MirrorDock)](https://github.com/TsinbeiLabs/MirrorDock/graphs/contributors)
+[![GitHub Issues](https://img.shields.io/github/issues/TsinbeiLabs/MirrorDock.svg)](https://github.com/TsinbeiLabs/MirrorDock/issues)
+[![GitHub Pull Requests](https://img.shields.io/github/stars/TsinbeiLabs/MirrorDock)](https://github.com/TsinbeiLabs/MirrorDock)
+[![HitCount](https://views.whatilearened.today/views/github/TsinbeiLabs/MirrorDock.svg)](https://github.com/TsinbeiLabs/MirrorDock)
+[![GitHub license](https://img.shields.io/github/license/TsinbeiLabs/MirrorDock)](https://github.com/TsinbeiLabs/MirrorDock/blob/main/LICENSE)
 
 📢 <a href="https://t.me/+ghs_XDp1vwxkMGU9" style="font-size: 15px;">Chat group</a>  | [Community Forum](https://www.dqzboy.com/community/)
 
@@ -75,13 +75,13 @@ yum -y install curl
 apt -y install curl
 
 # Overseas environment
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/dqzboy/Docker-Proxy/main/install/DockerProxy_Install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/TsinbeiLabs/MirrorDock/main/install/DockerProxy_Install.sh)"
 
 # Domestic environment (CDN acceleration)
-bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/dqzboy/Docker-Proxy/install/DockerProxy_Install.sh)"
+bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/TsinbeiLabs/MirrorDock/install/DockerProxy_Install.sh)"
 
 # Domestic GitHub proxy
-bash -c "$(curl -fsSL https://ghp.ci/https://raw.githubusercontent.com/dqzboy/Docker-Proxy/main/install/DockerProxy_Install.sh)"
+bash -c "$(curl -fsSL https://ghp.ci/https://raw.githubusercontent.com/TsinbeiLabs/MirrorDock/main/install/DockerProxy_Install.sh)"
 ```
 
 > The script automatically: checks and installs Docker / Docker Compose; generates a random `GO_PROXY_ADMIN_TOKEN` and writes it to `.env`; optionally deploys Nginx / Caddy reverse proxy.
@@ -226,8 +226,8 @@ Service listens on `:3000` by default; admin entry at `http://localhost:3000/adm
 
 Thanks to everyone who has contributed!
 
-<a href="https://github.com/dqzboy/Docker-Proxy/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=dqzboy/Docker-Proxy" />
+<a href="https://github.com/TsinbeiLabs/MirrorDock/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=TsinbeiLabs/MirrorDock" />
 </a>
 
 ## ❤ Acknowledgements
@@ -236,10 +236,10 @@ Thanks to the following projects for their open-source contributions:
 The project references the registry proxy design ideas of [CNCF Distribution](https://distribution.github.io/distribution/).
 
 ## License
-Docker-Proxy is available under the [Apache 2 license](./LICENSE)
+MirrorDock is available under the [Apache 2 license](./LICENSE)
 
 ---
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/chart?repos=dqzboy/Docker-Proxy&type=date&legend=top-left&sealed_token=SfUpnp7CeJMr2_b654YiehUQWQJAbzaTvdQFq8n-EjzvSN6Tl7n6XeO6NJ_ofFH0PIh0f1Toe_deHw_j31JlKL7LcFovwrmo75dW3KntbCxpEaoG8YibZA)](https://www.star-history.com/?repos=dqzboy%2FDocker-Proxy&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/chart?repos=TsinbeiLabs/MirrorDock&type=date&legend=top-left&sealed_token=SfUpnp7CeJMr2_b654YiehUQWQJAbzaTvdQFq8n-EjzvSN6Tl7n6XeO6NJ_ofFH0PIh0f1Toe_deHw_j31JlKL7LcFovwrmo75dW3KntbCxpEaoG8YibZA)](https://www.star-history.com/?repos=TsinbeiLabs%2FMirrorDock&type=date&legend=top-left)
