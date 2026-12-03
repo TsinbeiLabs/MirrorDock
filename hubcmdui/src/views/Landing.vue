@@ -75,7 +75,7 @@
       </template>
       <ResourceCatalog v-else :category="section" />
     </main>
-    <footer class="public-footer"><span>MirrorDock</span><span v-if="icpConfig.enabled && icpConfig.number" class="icp-link">{{ icpConfig.number }}</span><a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub <el-icon><TopRight /></el-icon></a></footer>
+    <footer class="public-footer"><span>MirrorDock</span><a v-if="icpConfig.enabled && icpConfig.number" class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ icpConfig.number }}</a><a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub <el-icon><TopRight /></el-icon></a></footer>
     <button v-if="showBackTop" class="back-top icon-button" :aria-label="t('landing.backToTop')" @click="scrollToTop"><el-icon><Top /></el-icon></button>
   </div>
 </template>
