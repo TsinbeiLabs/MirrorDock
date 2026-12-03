@@ -1,5 +1,22 @@
 // en
 export default {
+  md3: {
+    expandSidebar: 'Expand sidebar', collapseSidebar: 'Collapse sidebar',
+    overview: 'System overview', workspace: 'Workspace', service: 'Proxy service', manage: 'Management',
+    publicSite: 'Image accelerator', openMenu: 'Open navigation', closeMenu: 'Close navigation',
+    containers: 'Containers', searchContainers: 'Search containers', manageContainers: 'Manage containers',
+    resourceTrend: 'Resource usage', host: 'Host', uptime: 'Uptime',
+    accelerator: 'Image accelerator', acceleratorIntro: 'Get the proxy pull command for your image.',
+    imageAddress: 'Image address', generate: 'Generate command', registryTitle: 'Available registries',
+    registryHint: 'Proxy addresses are configured by the service administrator.', tryImage: 'Try nginx:alpine',
+    commandPlaceholder: 'Your generated command will appear here', commandReady: 'Pull command',
+    commandMore: 'Rename and clean up', imageSearch: 'Search images', documentation: 'Documentation',
+    menu: 'More links', preview: 'Demo', loginTitle: 'Sign in to the console',
+    searchLabel: 'Image name or keyword', searchEmpty: 'No matching images',
+    allSystems: 'All resources', cpuOnly: 'CPU', memoryOnly: 'Memory',
+    containerHealthy: 'Container service', proxyRoutes: 'Proxy configuration', openProxy: 'Manage proxies',
+    viewTraffic: 'Network traffic', sampleImage: 'Example image', exampleDomain: 'Example proxy address'
+  },
   "app": {
     "language": "Language"
   },

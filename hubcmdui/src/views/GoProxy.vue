@@ -692,15 +692,14 @@ onMounted(load)
   color: #fff; font-size: 20px;
   flex-shrink: 0;
 }
-.block-icon-server { background: linear-gradient(135deg, #4a8cff, #3D7CF4); }
-.block-icon-reg { background: linear-gradient(135deg, #6a82fb, #5b6cd9); }
+.block-icon-server, .block-icon-reg { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .block-titles { flex: 1; min-width: 0; }
 .block-title { font-size: 16px; font-weight: 600; color: var(--fg); }
 .block-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .head-action { margin-left: auto; }
 .block-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
 
-.server-form { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.server-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
 .server-form .el-form-item { margin-bottom: 0; }
 .server-form .el-form-item :deep(.el-form-item__label) { font-weight: 500; color: var(--fg-2); padding-bottom: 4px; }
 .hint { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
@@ -723,22 +722,22 @@ onMounted(load)
 
 /* ============ 编辑/添加代理对话框 ============ */
 :deep(.proxy-edit-dialog) {
-  border-radius: 20px;
+  border-radius: 28px;
   overflow: hidden;
-  padding: 0;
+  padding: 24px;
   background: var(--bg-card) !important;
 }
 :deep(.proxy-edit-dialog .el-dialog__header) {
   padding: 0;
   margin: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 55%, #f093fb 100%);
+  background: transparent;
 }
-:deep(.proxy-edit-dialog .el-dialog__body) { padding: 22px 28px 8px; }
+:deep(.proxy-edit-dialog .el-dialog__body) { padding: 8px 0; }
 :deep(.proxy-edit-dialog .el-dialog__footer) {
-  padding: 14px 28px 22px;
-  border-top: 1px solid var(--border);
+  padding: 24px 0 0;
+  border-top: 0;
   margin-top: 0;
-  background: var(--bg-card-2);
+  background: transparent;
 }
 :deep(.proxy-edit-dialog .el-dialog__body .dialog-footer) { display: none; }
 
@@ -750,25 +749,10 @@ onMounted(load)
   overflow: hidden;
 }
 .dialog-banner::before {
-  content: '';
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(60% 80% at 12% 0%, rgba(255,255,255,.22), transparent 60%),
-    radial-gradient(70% 60% at 100% 100%, rgba(240,147,251,.18), transparent 60%),
-    radial-gradient(40% 40% at 50% 50%, rgba(255,255,255,.08), transparent 70%);
-  pointer-events: none;
+  content: none;
 }
 .dialog-banner::after {
-  /* 网格点状装饰 */
-  content: '';
-  position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(255,255,255,.18) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: 0 0;
-  opacity: .35;
-  mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
-  pointer-events: none;
+  content: none;
 }
 .banner-row {
   position: relative;
@@ -785,9 +769,7 @@ onMounted(load)
   align-items: center; justify-content: center;
   font-size: 24px;
   flex-shrink: 0;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+  box-shadow: none;
 }
 .banner-text {
   flex: 1;
@@ -817,8 +799,6 @@ onMounted(load)
   border: 1px solid rgba(255, 255, 255, 0.28);
   white-space: nowrap;
   flex-shrink: 0;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 .banner-pill .el-icon { font-size: 12px; }
 .banner-pill.pill-on  { background: rgba(34, 197, 94, 0.32);  border-color: rgba(187, 247, 208, 0.55); }
@@ -842,7 +822,7 @@ onMounted(load)
   left: 0; top: 14px; bottom: 14px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  background: var(--md-primary);
 }
 .form-section:last-child { margin-bottom: 0; }
 
@@ -898,17 +878,17 @@ onMounted(load)
 
 /* 输入控件统一圆角 + focus 态 */
 .form-input :deep(.el-input__wrapper) {
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px var(--border) inset;
-  background: var(--bg-card);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--md-outline) inset;
+  background: transparent;
   transition: box-shadow .18s ease, background .18s ease;
 }
 .form-input :deep(.el-input__wrapper:hover) { box-shadow: 0 0 0 1px #b6c2d8 inset; }
 .form-input :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.55) inset, 0 0 0 4px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 0 0 2px var(--md-primary) inset;
 }
 .form-textarea :deep(.el-textarea__inner) {
-  border-radius: 10px;
+  border-radius: 4px;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 13px;
   background: var(--bg-card);
@@ -917,7 +897,7 @@ onMounted(load)
 }
 .form-textarea :deep(.el-textarea__inner:focus) {
   background: var(--bg-card);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.55) inset, 0 0 0 4px rgba(99, 102, 241, 0.12);
+  box-shadow: 0 0 0 2px var(--md-primary) inset;
 }
 
 /* 提示文字 */
@@ -951,7 +931,7 @@ onMounted(load)
   left: 0; top: 8px; bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: linear-gradient(180deg, #f59e0b, #ef4444);
+  background: var(--warning);
 }
 .toggle-left { flex: 1; min-width: 0; padding-left: 8px; }
 .toggle-left .toggle-label { margin: 0; }

@@ -452,8 +452,7 @@ onMounted(load)
   color: #fff; font-size: 20px;
   flex-shrink: 0;
 }
-.block-icon-stat { background: linear-gradient(135deg, #36cfc9, #13c2c2); }
-.block-icon-cfg { background: linear-gradient(135deg, #4a8cff, #3D7CF4); }
+.block-icon-stat, .block-icon-cfg { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .block-titles { flex: 1; min-width: 0; }
 .block-title { font-size: 16px; font-weight: 600; color: var(--fg); }
 .block-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -481,12 +480,7 @@ onMounted(load)
   color: #fff;
   flex-shrink: 0;
 }
-.stat-ic--green { background: linear-gradient(135deg, #52c41a, #389e0d); }
-.stat-ic--blue { background: linear-gradient(135deg, #4a8cff, #3D7CF4); }
-.stat-ic--orange { background: linear-gradient(135deg, #faad14, #d48806); }
-.stat-ic--purple { background: linear-gradient(135deg, #9254de, #722ed1); }
-.stat-ic--teal { background: linear-gradient(135deg, #36cfc9, #08979d); }
-.stat-ic--slate { background: linear-gradient(135deg, #8c9bb5, #5b6b86); }
+.stat-ic--green, .stat-ic--blue, .stat-ic--orange, .stat-ic--purple, .stat-ic--teal, .stat-ic--slate { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .stat-body { min-width: 0; }
 .stat-val {
   font-size: 20px;
@@ -518,7 +512,7 @@ onMounted(load)
   left: 0; top: 10px; bottom: 10px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: linear-gradient(180deg, #52c41a, #389e0d);
+  background: var(--success);
 }
 .toggle-left { flex: 1; min-width: 0; padding-left: 8px; }
 .toggle-left .toggle-label { margin: 0; }
@@ -528,7 +522,7 @@ onMounted(load)
 
 .cfg-form { margin-top: 4px; }
 .cfg-form .el-form-item :deep(.el-form-item__label) { font-weight: 500; color: var(--fg-2); padding-bottom: 4px; }
-.form-grid { display: grid; gap: 16px; }
+.form-grid { display: grid; gap: 28px 24px; }
 .form-grid.two { grid-template-columns: 1fr 1fr; }
 .hint { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
 .block-actions { display: flex; justify-content: flex-end; margin-top: 18px; }

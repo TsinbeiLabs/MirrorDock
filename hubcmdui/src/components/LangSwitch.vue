@@ -136,7 +136,8 @@ function onCommand(code) {
   -webkit-tap-highlight-color: transparent;
 }
 .lang-toggle:focus-visible {
-  box-shadow: 0 0 0 2px rgba(61, 124, 244, 0.35);
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
 }
 
 /* ===== default：完整胶囊（后台顶栏用，自带浅底色边框） ===== */
@@ -145,11 +146,12 @@ function onCommand(code) {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--bg-hover);
+  border-radius: 999px;
+  min-height: 40px;
+  background: transparent;
   color: var(--fg-2);
   font-size: 13px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .lang-toggle--default:hover {
@@ -172,7 +174,7 @@ function onCommand(code) {
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  color: #475569;
+   color: var(--fg-2);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.1px;
@@ -201,10 +203,9 @@ function onCommand(code) {
 }
 .lang-toggle--nav .caret svg { width: 100%; height: 100%; display: block; }
 .lang-toggle--nav:hover {
-  color: #1e3a8a;
-  background: #fff;
-  border-color: rgba(61, 124, 244, 0.25);
-  box-shadow: 0 2px 8px rgba(61, 124, 244, 0.12);
+  color: var(--md-primary);
+  background: var(--md-primary-container);
+  border-color: transparent;
 }
 
 /* ===== icon：极简圆按钮（登录卡用） ===== */
@@ -235,7 +236,7 @@ function onCommand(code) {
 }
 .login-card .lang-toggle--icon:hover {
   background: rgba(61, 124, 244, 0.08);
-  color: #3D7CF4;
+  color: var(--md-primary);
   border-color: rgba(61, 124, 244, 0.18);
 }
 /* 深色模式：icon 形态 */
@@ -251,6 +252,6 @@ function onCommand(code) {
 .el-dropdown-menu .el-dropdown-item.is-active {
   color: #3D7CF4;
   font-weight: 600;
-  background: rgba(61, 124, 244, 0.08);
+  background: var(--md-primary-container);
 }
 </style>

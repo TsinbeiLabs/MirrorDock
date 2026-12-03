@@ -4,6 +4,7 @@ const STORAGE_KEY = 'hubcmdui.theme' // 'light' | 'dark' | 'auto'
 const APPLIED_KEY = 'hubcmdui.applied' // 'light' | 'dark' (实际应用)
 
 const mode = ref(typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) || 'auto' : 'auto')
+const effective = ref('light')
 
 function detectSystem() {
   if (typeof window === 'undefined' || !window.matchMedia) return 'dark'
@@ -13,6 +14,7 @@ function detectSystem() {
 function applyTheme(nextMode) {
   if (typeof document === 'undefined') return
   const eff = nextMode === 'auto' ? detectSystem() : nextMode
+  effective.value = eff
   const html = document.documentElement
   html.classList.toggle('dark', eff === 'dark')
   html.setAttribute('data-theme', eff)
@@ -37,5 +39,5 @@ if (typeof window !== 'undefined' && window.matchMedia) {
 }
 
 export function useTheme() {
-  return { mode, setMode }
+  return { mode, setMode, effective }
 }

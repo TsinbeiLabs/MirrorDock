@@ -1,305 +1,162 @@
 <template>
-  <el-container class="admin-root">
-    <!-- 侧边栏 -->
-    <el-aside width="216px" class="admin-aside">
-      <div class="brand">
-        <span class="brand-logo">
-          <img v-if="logo" :src="logo" alt="Docker 镜像加速服务" />
-          <img v-else src="/images/docker-proxy.svg" alt="Docker 镜像加速服务" />
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">{{ t('layout.brandName') }}</span>
-          <span class="brand-sub">{{ t('layout.brandSub') }}</span>
-        </span>
-      </div>
-      <nav class="side-nav">
-        <router-link
-          v-for="item in nav"
-          :key="item.name"
-          :to="{ name: item.name }"
-          class="side-link"
-          :class="{ active: isActive(item) }"
-          :title="t('nav.' + item.name)"
-        >
-          <el-icon class="side-icon"><component :is="item.icon" /></el-icon>
-          <span class="side-label">{{ t('nav.' + item.name) }}</span>
-        </router-link>
+  <div class="admin-root" :class="{ 'sidebar-expanded': sidebarExpanded }">
+    <button v-if="menuOpen" class="drawer-scrim" :aria-label="t('md3.closeMenu')" @click="menuOpen = false"></button>
+    <aside id="workspace-navigation" class="admin-aside" :class="{ 'is-open': menuOpen }">
+      <router-link to="/admin" class="brand" @click="menuOpen = false">
+        <img :src="logo || '/images/docker-proxy.svg'" :alt="t('layout.brandName')" />
+        <span><strong>Docker Proxy</strong><small>HubCmdUI</small></span>
+      </router-link>
+      <nav class="side-nav" :aria-label="t('md3.workspace')">
+        <section v-for="group in groups" :key="group.label">
+          <div class="nav-label">{{ t('md3.' + group.label) }}</div>
+          <router-link v-for="item in group.items" :key="item.name" :to="{ name: item.name }"
+            class="side-link" :class="{ active: route.name === item.name }"
+            :aria-current="route.name === item.name ? 'page' : undefined"
+            :title="t('nav.' + item.name)" @click="menuOpen = false">
+            <el-icon><component :is="item.icon" /></el-icon>
+            <span>{{ item.name === 'dashboard' ? t('md3.overview') : t('nav.' + item.name) }}</span>
+          </router-link>
+        </section>
       </nav>
       <div class="aside-foot">
-        <div class="foot-tip">{{ t('layout.footer', { year }) }}</div>
-        <a
-          v-if="githubUrl"
-          class="foot-github"
-          :href="githubUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          :title="t('layout.github')"
-        >
-          <svg class="gh-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-          </svg>
-          <span>{{ t('layout.github') }}</span>
-        </a>
+        <button class="side-link sidebar-toggle" :title="sidebarActionLabel" :aria-label="sidebarActionLabel" :aria-expanded="sidebarExpanded || menuOpen" aria-controls="workspace-navigation" @click="toggleSidebar"><el-icon><Fold v-if="sidebarExpanded || menuOpen" /><Expand v-else /></el-icon><span>{{ sidebarActionLabel }}</span></button>
       </div>
-    </el-aside>
-
-    <!-- 主区域 -->
-    <el-container class="admin-body">
-      <el-header class="admin-header">
-        <div class="header-title">{{ currentTitle }}</div>
-        <div class="header-right">
-          <!-- 语言切换 -->
-          <LangSwitch />
-          <!-- 主题切换 -->
-          <el-dropdown trigger="click" @command="onThemeCmd">
-            <span class="theme-toggle" :title="themeLabel">
-              <el-icon>
-                <Sunny v-if="effective === 'light'" />
-                <Moon v-else-if="effective === 'dark'" />
-                <Monitor v-else />
-              </el-icon>
-              <span class="theme-text">{{ themeLabel }}</span>
-              <el-icon class="caret"><CaretBottom /></el-icon>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="light">
-                  <el-icon><Sunny /></el-icon> {{ t('layout.themeLight') }}
-                </el-dropdown-item>
-                <el-dropdown-item command="dark">
-                  <el-icon><Moon /></el-icon> {{ t('layout.themeDark') }}
-                </el-dropdown-item>
-                <el-dropdown-item command="auto">
-                  <el-icon><Monitor /></el-icon> {{ t('layout.themeAuto') }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
-          <span class="header-user">
-            <el-icon><User /></el-icon>
-            <span v-if="username">{{ username }}</span>
-          </span>
-          <el-button text :icon="SwitchButton" @click="onLogout">{{ t('layout.logout') }}</el-button>
+    </aside>
+    <div class="admin-body">
+      <header class="admin-header">
+        <div class="header-left">
+          <button class="icon-button mobile-menu" :aria-label="t('md3.openMenu')" @click="menuOpen = true"><el-icon><Expand /></el-icon></button>
+          <span class="breadcrumb">HubCmdUI <span>/</span> {{ currentTitle }}</span>
         </div>
-      </el-header>
-
-      <el-main class="admin-main">
-        <slot />
-      </el-main>
-    </el-container>
-  </el-container>
+        <div class="header-right">
+          <span v-if="isPreview" class="preview-chip">{{ t('md3.preview') }}</span>
+          <LangSwitch />
+          <el-dropdown trigger="click" @command="setMode">
+            <button class="icon-button" :aria-label="t('layout.themeAuto')" :title="t('layout.themeAuto')"><el-icon><Moon v-if="effectiveDark" /><Sunny v-else /></el-icon></button>
+            <template #dropdown><el-dropdown-menu>
+              <el-dropdown-item command="light">{{ t('layout.themeLight') }}</el-dropdown-item>
+              <el-dropdown-item command="dark">{{ t('layout.themeDark') }}</el-dropdown-item>
+              <el-dropdown-item command="auto">{{ t('layout.themeAuto') }}</el-dropdown-item>
+            </el-dropdown-menu></template>
+          </el-dropdown>
+          <el-dropdown trigger="click" @command="onUserCommand">
+            <button class="user-button" :aria-label="t('nav.user')"><span class="avatar">{{ (username || 'U').slice(0, 1).toUpperCase() }}</span><span class="username">{{ username }}</span><el-icon><ArrowDown /></el-icon></button>
+            <template #dropdown><el-dropdown-menu>
+              <el-dropdown-item command="user">{{ t('nav.user') }}</el-dropdown-item>
+              <el-dropdown-item command="logout" divided>{{ t('layout.logout') }}</el-dropdown-item>
+            </el-dropdown-menu></template>
+          </el-dropdown>
+        </div>
+      </header>
+      <main class="admin-main"><slot /></main>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import {
-  Odometer, Cpu, Connection, Document, Operation,
-  Histogram, Monitor, User, SwitchButton,
-  Sunny, Moon, CaretBottom, Setting, DataLine, Lock, Tools, Files
-} from '@element-plus/icons-vue'
-import { getConfig, getUserInfo, logout, getSiteInfo } from '../services'
+import { Odometer, Cpu, Connection, Document, Operation, Histogram, Monitor, User, Sunny, Moon, Setting, DataLine, Lock, Tools, Files, Fold, Expand, ArrowDown } from '@element-plus/icons-vue'
+import { getConfig, getUserInfo, logout } from '../services'
 import { useTheme } from '../composables/useTheme'
 import { useAuth } from '../composables/useAuth'
 import LangSwitch from '../components/LangSwitch.vue'
 
-const nav = [
-  { name: 'dashboard', title: '系统看板', icon: Odometer },
-  { name: 'basic', title: '基本配置', icon: Setting },
-  { name: 'runtimeSettings', title: '系统参数', icon: Tools },
-  { name: 'docker', title: '容器管理', icon: Cpu },
-  { name: 'goproxy', title: '代理管理', icon: Connection },
-  { name: 'cache', title: '缓存管理', icon: Files },
-  { name: 'ipaccess', title: 'IP 访问控制', icon: Lock },
-  { name: 'documents', title: '文档管理', icon: Document },
-  { name: 'menu', title: '菜单管理', icon: Operation },
-  { name: 'network', title: '网络测试', icon: Histogram },
-  { name: 'traffic', title: '流量监控', icon: DataLine },
-  { name: 'monitoring', title: '监控配置', icon: Monitor },
-  { name: 'user', title: '用户中心', icon: User }
+const groups = [
+  { label: 'workspace', items: [
+    { name: 'dashboard', icon: Odometer }, { name: 'docker', icon: Cpu },
+    { name: 'traffic', icon: DataLine }, { name: 'network', icon: Histogram }
+  ] },
+  { label: 'service', items: [
+    { name: 'goproxy', icon: Connection }, { name: 'basic', icon: Setting },
+    { name: 'cache', icon: Files }, { name: 'ipaccess', icon: Lock }, { name: 'monitoring', icon: Monitor }
+  ] },
+  { label: 'manage', items: [
+    { name: 'documents', icon: Document }, { name: 'menu', icon: Operation },
+    { name: 'runtimeSettings', icon: Tools }, { name: 'user', icon: User }
+  ] }
 ]
-
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { effective, setMode } = useTheme()
+const { authed } = useAuth()
+const effectiveDark = computed(() => effective.value === 'dark')
 const logo = ref('')
 const username = ref('')
-const year = ref(new Date().getFullYear())
-const githubUrl = ref('')
-const { mode, setMode } = useTheme()
-// 全局登录态单例：退出时直接置为 false，AdminShell 会立即从后台布局切回登录页（无需刷新）
-const { authed } = useAuth()
-
-const effective = ref(typeof localStorage !== 'undefined' ? localStorage.getItem('hubcmdui.applied') || 'dark' : 'dark')
-function refreshApplied() {
-  if (typeof localStorage === 'undefined') return
-  const v = localStorage.getItem('hubcmdui.applied') || 'dark'
-  effective.value = v
+const menuOpen = ref(false)
+const sidebarExpanded = ref(window.matchMedia('(min-width: 1101px)').matches)
+const sidebarActionLabel = computed(() => t(sidebarExpanded.value || menuOpen.value ? 'md3.collapseSidebar' : 'md3.expandSidebar'))
+function toggleSidebar() {
+  if (window.matchMedia('(max-width: 700px)').matches) menuOpen.value = false
+  else sidebarExpanded.value = !sidebarExpanded.value
 }
-// 跨 tab 同步
-let storageHandler
-onMounted(() => {
-  refreshApplied()
-  storageHandler = (e) => { if (e.key === 'hubcmdui.applied') refreshApplied() }
-  window.addEventListener('storage', storageHandler)
-})
-onBeforeUnmount(() => {
-  if (storageHandler) window.removeEventListener('storage', storageHandler)
-})
+const isPreview = import.meta.env.MODE === 'mock'
+const currentTitle = computed(() => route.name === 'dashboard' ? t('md3.overview') : t('nav.' + route.name))
 
-const themeLabel = computed(() => {
-  if (mode.value === 'light') return t('layout.themeLight')
-  if (mode.value === 'dark') return t('layout.themeDark')
-  return t('layout.themeAutoFull', {
-    mode: effective.value === 'dark' ? t('layout.themeDark') : t('layout.themeLight')
-  })
-})
-
-function onThemeCmd(cmd) {
-  setMode(cmd)
-  refreshApplied()
-  ElMessage.success(t('layout.themeSwitched'))
-}
-
-const currentTitle = computed(() => {
-  const item = nav.find(n => isActive(n))
-  return item ? t('nav.' + item.name) : t('layout.brandName')
-})
-
-// 精确匹配：避免 vue-router 默认的"包含匹配"（前缀命中）导致「系统看板」在所有 /admin/* 子路由都高亮
-function isActive(item) {
-  return route.name === item.name
-}
-
-async function onLogout() {
-  try {
-    await logout()
-  } catch (_) {
-    /* 即使后端登出失败，前端也强制回到登录态 */
-  }
-  // 立即将全局登录态置为未登录，AdminShell 据此切换回 Login 视图
-  authed.value = false
-  // 地址栏保持干净：停留在 /admin，由 AdminShell 渲染 Login
-  if (route.fullPath !== '/admin') {
+async function onUserCommand(command) {
+  if (command === 'user') return router.push({ name: 'user' })
+  try { await logout() } finally {
+    authed.value = false
     router.replace('/admin')
   }
 }
-
 onMounted(async () => {
-  try {
-    const cfg = await getConfig()
-    logo.value = (cfg && cfg.logo) || ''
-  } catch (_) {}
-  try {
-    const u = await getUserInfo()
-    username.value = (u && (u.username || u.name)) || ''
-  } catch (_) {}
-  try {
-    const site = await getSiteInfo()
-    githubUrl.value = (site && site.githubUrl) || ''
-  } catch (_) {}
+  const [config, user] = await Promise.allSettled([getConfig(), getUserInfo()])
+  if (config.status === 'fulfilled') logo.value = config.value?.logo || ''
+  if (user.status === 'fulfilled') username.value = user.value?.username || user.value?.name || ''
 })
 </script>
 
 <style scoped>
-/* 整体占满视口且自身不滚动：侧栏与顶栏因此固定，只有内容区独立滚动 */
-.admin-root { height: 100vh; overflow: hidden; background: var(--bg-page); }
-
-.admin-aside {
-  width: 216px;
-  flex: 0 0 216px;
-  background: var(--aside-bg);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow-y: auto;
-  transition: width .2s ease, flex-basis .2s ease;
+.admin-root { display: flex; height: 100dvh; overflow: hidden; }
+.admin-aside { width: 256px; flex: 0 0 256px; display: flex; flex-direction: column; padding: 24px 16px 16px; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 14px 24px; text-decoration: none; color: var(--fg); }
+.brand img { width: 40px; height: 40px; }
+.brand span { display: flex; flex-direction: column; gap: 3px; }
+.brand strong { font-size: 18px; font-weight: 650; letter-spacing: -.4px; }
+.brand small { font-size: 12px; color: var(--muted); }
+.side-nav { overflow-y: auto; flex: 1; scrollbar-width: thin; }
+.side-nav section + section { margin-top: 20px; }
+.nav-label { padding: 6px 18px 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.side-link { display: flex; align-items: center; min-height: 46px; gap: 14px; border-radius: 999px; padding: 10px 18px; color: var(--fg-2); text-decoration: none; font-size: 14px; margin: 2px 0; transition: background .15s; }
+.side-link .el-icon { font-size: 20px; flex: 0 0 20px; }
+.side-link:hover { background: var(--bg-hover); }
+.side-link.active { background: var(--md-primary-container); color: var(--md-on-primary-container); font-weight: 600; }
+.aside-foot { padding-top: 16px; }
+.sidebar-toggle { border: 0; width: 100%; background: transparent; text-align: left; }
+.admin-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding-right: 16px; }
+.admin-header { height: 80px; flex: 0 0 80px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; }
+.header-left, .header-right { display: flex; align-items: center; gap: 12px; }
+.breadcrumb { font-size: 13px; color: var(--muted); }
+.breadcrumb span { padding: 0 12px; color: var(--border-strong); }
+.icon-button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--fg-2); background: transparent; font-size: 20px; }
+.icon-button:hover, .user-button:hover { background: var(--bg-hover); }
+.user-button { border: 0; background: transparent; color: var(--fg-2); display: flex; align-items: center; gap: 10px; border-radius: 999px; padding: 4px 10px 4px 4px; }
+.avatar { width: 32px; height: 32px; display: grid; place-items: center; background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: 50%; font-size: 13px; font-weight: 600; }
+.username { font-size: 13px; }
+.preview-chip { border: 1px solid var(--border); border-radius: 6px; color: var(--muted); padding: 3px 7px; font-size: 11px; }
+.admin-main { flex: 1; min-height: 0; overflow: auto; background: var(--bg-page); padding: 12px 24px 32px; }
+.mobile-menu, .drawer-scrim { display: none; }
+@media (min-width: 701px) {
+  .admin-root:not(.sidebar-expanded) .admin-aside { width: 84px; flex-basis: 84px; padding-inline: 10px; }
+  .admin-root:not(.sidebar-expanded) .brand { padding-inline: 12px; }
+  .admin-root:not(.sidebar-expanded) .brand span, .admin-root:not(.sidebar-expanded) .side-link span, .admin-root:not(.sidebar-expanded) .nav-label { display: none; }
+  .admin-root:not(.sidebar-expanded) .side-link { justify-content: center; padding-inline: 0; }
+  .admin-root:not(.sidebar-expanded) .side-nav section + section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 }
-.brand { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
-.brand-logo img { height: 30px; width: auto; display: block; }
-.brand-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.brand-name { font-size: 14px; font-weight: 700; color: var(--fg); letter-spacing: .2px; white-space: nowrap; }
-.brand-sub { font-size: 11px; color: var(--muted-2); letter-spacing: .5px; }
-.side-nav { flex: 1; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
-.side-link {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 12px; border-radius: 8px;
-  color: var(--fg-2); text-decoration: none;
-  font-size: 14px; transition: all .15s ease;
-  cursor: pointer;
-}
-.side-link:hover { background: var(--bg-hover); color: var(--fg); }
-.side-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.side-icon { font-size: 16px; }
-.aside-foot { padding: 12px 18px; border-top: 1px solid var(--border); }
-.foot-tip { color: var(--muted-2); font-size: 11px; }
-.foot-github {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  color: var(--accent, #3D7CF4);
-  font-size: 12px;
-  text-decoration: none;
-  transition: opacity .15s ease;
-}
-.foot-github:hover { opacity: .8; text-decoration: underline; }
-.gh-icon { display: block; }
-
-.admin-body { height: 100vh; display: flex; flex-direction: column; }
-
-.admin-header {
-  background: var(--header-bg);
-  border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 20px 0 26px; height: 56px;
-  flex: 0 0 auto;
-  z-index: 5;
-}
-.header-title { font-size: 15px; font-weight: 600; color: var(--fg); }
-.header-right { display: flex; align-items: center; gap: 14px; color: var(--fg-2); font-size: 13px; }
-.header-user { display: flex; align-items: center; gap: 6px; }
-
-.theme-toggle {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 10px; border-radius: 8px;
-  background: var(--bg-hover); color: var(--fg-2);
-  cursor: pointer; transition: all .15s ease; font-size: 13px;
-  border: 1px solid var(--border);
-}
-.theme-toggle:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-.theme-text { font-weight: 500; }
-.caret { font-size: 10px; opacity: .7; }
-
-.admin-main { flex: 1; overflow-y: auto; background: var(--bg-page); padding: 20px 20px 20px 26px; }
-
-/* 中小屏自动收为图标栏，给主内容释放横向空间。 */
-@media (max-width: 1200px) {
-  .admin-aside {
-    width: 72px !important;
-    flex-basis: 72px;
-  }
-  .brand { justify-content: center; padding: 16px 8px; }
-  .brand-text, .side-label, .foot-tip, .foot-github span { display: none; }
-  .side-nav { padding: 12px 8px; }
-  .side-link { justify-content: center; gap: 0; padding: 10px 8px; }
-  .side-icon { font-size: 18px; }
-  .aside-foot { display: flex; justify-content: center; padding: 12px 8px; }
-  .foot-github { margin-top: 0; }
-}
-
-@media (max-width: 720px) {
-  .admin-aside {
-    width: 64px !important;
-    flex-basis: 64px;
-  }
-  .admin-header { padding: 0 12px 0 18px; }
-  .admin-main { padding: 16px 12px 16px 18px; }
-  .header-right { gap: 8px; }
-  .theme-text, .caret, .header-user span { display: none; }
+@media (max-width: 700px) {
+  .admin-aside { position: fixed; z-index: 30; inset: 0 auto 0 0; width: 280px; background: var(--bg-card); transform: translateX(-100%); transition: transform .2s; border-radius: 0 24px 24px 0; }
+  .admin-aside.is-open { transform: translateX(0); }
+  .brand span, .side-link span, .nav-label { display: block; }
+  .side-link { justify-content: flex-start; padding-inline: 18px; }
+  .drawer-scrim { display: block; position: fixed; inset: 0; border: 0; background: rgba(15,23,42,.4); z-index: 29; }
+  .mobile-menu { display: grid; }
+  .admin-body { padding: 0; }
+  .admin-header { height: 64px; flex-basis: 64px; padding: 0 16px; }
+  .header-right { gap: 4px; }
+  .username, .breadcrumb, .user-button > .el-icon { display: none; }
+  .admin-main { padding: 12px 16px 24px; }
 }
 </style>

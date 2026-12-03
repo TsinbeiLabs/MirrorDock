@@ -318,8 +318,9 @@ onMounted(load)
   justify-content: center;
   font-size: 26px;
   color: #fff;
-  background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
-  box-shadow: 0 8px 22px rgba(59, 130, 246, .28);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: none;
   flex-shrink: 0;
 }
 .ipa-header__text h1 {
@@ -379,7 +380,7 @@ onMounted(load)
   line-height: 1;
 }
 .head-btn--primary {
-  box-shadow: 0 4px 14px rgba(59, 130, 246, .35);
+  box-shadow: none;
 }
 
 /* 说明横幅 */
@@ -403,7 +404,7 @@ onMounted(load)
   top: 0;
   bottom: 0;
   width: 4px;
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  background: var(--md-primary);
 }
 .info-banner__icon {
   width: 36px;
@@ -457,7 +458,7 @@ onMounted(load)
   width: 4px;
   height: 18px;
   border-radius: 2px;
-  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  background: var(--md-primary);
 }
 
 /* 模式卡片 */
@@ -487,8 +488,8 @@ onMounted(load)
 }
 .mode-card.active {
   border-color: var(--accent);
-  background: linear-gradient(135deg, var(--bg-card) 0%, var(--accent-soft) 100%);
-  box-shadow: 0 4px 18px rgba(59, 130, 246, .14);
+  background: var(--md-primary-container);
+  box-shadow: none;
 }
 .mode-card__radio {
   position: absolute;
@@ -605,7 +606,7 @@ onMounted(load)
 }
 .list-card.active {
   border-color: var(--accent);
-  box-shadow: 0 4px 18px rgba(59, 130, 246, .1);
+  box-shadow: none;
 }
 .list-card.dimmed {
   opacity: .72;

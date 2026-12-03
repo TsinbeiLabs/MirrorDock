@@ -304,9 +304,7 @@ onMounted(() => {
 .section-card { background: var(--bg-card); border-color: var(--border); margin-bottom: 16px; }
 .section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .section-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; flex-shrink: 0; }
-.icon-logo { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
-.icon-reg { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
-.icon-landing { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+.icon-logo, .icon-reg, .icon-landing { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 
 /* ============== 前台展示开关行 ============== */
 .landing-row {
@@ -381,7 +379,7 @@ onMounted(() => {
 }
 .reg-status .dot { width: 6px; height: 6px; border-radius: 50%; }
 .reg-status.on { background: rgba(34, 197, 94, .12); color: #4ade80; }
-.reg-status.on .dot { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+.reg-status.on .dot { background: var(--success); }
 .reg-status.off { background: rgba(239, 68, 68, .12); color: #f87171; }
 .reg-status.off .dot { background: #f87171; }
 

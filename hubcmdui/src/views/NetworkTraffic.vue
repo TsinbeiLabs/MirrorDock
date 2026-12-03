@@ -182,15 +182,7 @@ const chartOption = computed(() => {
     data: points.value.map(pt => [pt.ts, pt[key]]),
     lineStyle: { width: 2.5, color },
     itemStyle: { color },
-    areaStyle: {
-      color: {
-        type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-        colorStops: [
-          { offset: 0, color: color + '59' },
-          { offset: 1, color: color + '03' }
-        ]
-      }
-    }
+    areaStyle: { color, opacity: .04 }
   })
   return {
     grid: { left: 8, right: 16, top: 32, bottom: 8, containLabel: true },
@@ -270,8 +262,9 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 .head-badge {
   width: 46px; height: 46px; border-radius: 12px; flex: 0 0 auto;
   display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff;
-  background: linear-gradient(135deg, #0ea5e9, #2563eb);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: none;
 }
 .head-text { flex: 1 1 auto; }
 .head-text h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--fg); }

@@ -91,11 +91,11 @@
                   <h3>{{ t('runtimeSettings.tagReadGroup') }}</h3>
                   <p>{{ t('runtimeSettings.tagReadGroupDesc') }}</p>
                 </div>
-                <div class="parameter-list">
+                <el-form label-position="top" class="parameter-list">
                   <NumberField field="registryTagCacheTtlMs" :label="t('runtimeSettings.tagCacheTtl')" :help="t('runtimeSettings.tagCacheTtlHelp')" :step="60000" />
                   <NumberField field="registryTagMetadataConcurrency" :label="t('runtimeSettings.metadataConcurrency')" :help="t('runtimeSettings.metadataConcurrencyHelp')" />
                   <NumberField field="registryTagsMax" :label="t('runtimeSettings.tagsMax')" :help="t('runtimeSettings.tagsMaxHelp')" :step="100" />
-                </div>
+                </el-form>
               </section>
 
               <section class="parameter-group">
@@ -103,11 +103,11 @@
                   <h3>{{ t('runtimeSettings.cacheControlGroup') }}</h3>
                   <p>{{ t('runtimeSettings.cacheControlGroupDesc') }}</p>
                 </div>
-                <div class="parameter-list">
+                <el-form label-position="top" class="parameter-list">
                   <NumberField field="registryCacheMaxEntries" :label="t('runtimeSettings.cacheMaxEntries')" :help="t('runtimeSettings.cacheMaxEntriesHelp')" :step="16" />
                   <NumberField field="registryTokenCacheMaxEntries" :label="t('runtimeSettings.tokenCacheMaxEntries')" :help="t('runtimeSettings.tokenCacheMaxEntriesHelp')" :step="16" />
                   <NumberField field="registryCacheCleanupIntervalMs" :label="t('runtimeSettings.cleanupInterval')" :help="t('runtimeSettings.cleanupIntervalHelp')" :step="10000" />
-                </div>
+                </el-form>
               </section>
             </div>
           </el-card>
@@ -410,7 +410,7 @@ onMounted(load)
 }
 
 .refresh-button:not(.is-loading):hover :deep(.el-icon) { transform: rotate(180deg); }
-.save-button:not(.is-loading):hover { box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 25%, transparent); }
+.save-button:not(.is-loading):hover { box-shadow: var(--shadow-card); }
 .save-button:not(.is-loading):hover :deep(.el-icon) { transform: scale(1.12); }
 .save-button.is-saved :deep(.el-icon) { animation: saved-pop .48s cubic-bezier(.2, .9, .3, 1.35); }
 
@@ -449,8 +449,8 @@ onMounted(load)
   overflow: hidden;
   background: var(--bg-card);
   border-color: var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow-card);
+  border-radius: 24px;
+  box-shadow: none;
 }
 
 .settings-card :deep(.el-card__header) { padding: 17px 20px; }
@@ -474,21 +474,20 @@ onMounted(load)
   gap: 0 24px;
 }
 
-.host-form :deep(.el-form-item) { margin-bottom: 0; }
+.host-form :deep(.el-form-item) { margin-bottom: 24px; }
 .full-width { width: 100%; }
 
 .registry-groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 24px;
 }
 
 .parameter-group {
   min-width: 0;
-  padding: 18px;
-  background: var(--bg-card-2);
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  padding: 0;
+  background: var(--bg-card);
+  border: 0;
 }
 
 .parameter-group-head {
@@ -500,12 +499,16 @@ onMounted(load)
 
 .parameter-group-head h3 { margin: 0 0 5px; color: var(--fg); font-size: 14px; line-height: 1.4; }
 .parameter-group-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-.parameter-list { display: flex; flex-direction: column; }
-.parameter-list :deep(.parameter-field) { padding-bottom: 17px; margin-bottom: 17px; border-bottom: 1px dashed var(--border); }
+.parameter-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px 24px; }
+.parameter-list :deep(.parameter-field) { padding-bottom: 0; margin-bottom: 0; border: 0; }
+.parameter-list :deep(.el-form-item__label), .host-form :deep(.el-form-item__label) { display: block; padding: 0; margin: 0 0 12px; height: auto; line-height: 1.6; max-width: 100%; background: transparent; }
+.parameter-list :deep(.el-form-item__content) { display: block; width: 100%; }
+.parameter-list :deep(.el-input-number) { width: 100%; min-width: 0; }
 .parameter-list :deep(.parameter-field:last-child) { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
 
 .field-help { width: 100%; margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-:deep(.field-label) { display: inline-flex; align-items: center; gap: 8px; }
+:deep(.field-label) { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; }
+:deep(.field-label .el-tag) { flex-shrink: 0; }
 :deep(.field-label > span:first-child) { color: var(--fg-2); font-weight: 600; }
 :deep(.el-input-number) { width: 100%; }
 
@@ -581,18 +584,17 @@ onMounted(load)
     position: fixed;
     right: 12px;
     bottom: 12px;
-    left: 76px;
+    left: 12px;
     z-index: 6;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 10px 12px;
-    background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 10px;
     box-shadow: var(--shadow-hover);
-    backdrop-filter: blur(10px);
   }
   .mobile-actions > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
   .mobile-actions strong { color: var(--fg); font-size: 12px; }
@@ -601,6 +603,7 @@ onMounted(load)
 }
 
 @media (max-width: 480px) {
+  .parameter-list { grid-template-columns: 1fr; }
   .card-title { flex-direction: column; gap: 10px; }
   .head-actions .el-button { width: 100%; flex-basis: 100%; }
   .startup-row { align-items: flex-start; flex-direction: column; gap: 7px; }

@@ -1,9 +1,5 @@
 <template>
   <div class="login-wrap">
-    <!-- 原登录页背景图 /images/login-bg.jpg（忠实还原旧 UI 观感） -->
-    <div class="login-bg" :style="{ backgroundImage: 'url(/images/login-bg.jpg)' }"></div>
-    <!-- 低透明度渐变蒙版，让照片透出 -->
-    <div class="login-scrim"></div>
 
     <el-card class="login-card" shadow="never">
       <div class="login-card-head">
@@ -245,14 +241,7 @@ onMounted(async () => {
 .login-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(0, 20, 60, 0.32) 0%,
-    rgba(0, 113, 227, 0.18) 55%,
-    rgba(0, 0, 0, 0.30) 100%
-  );
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: var(--bg-page);
   z-index: 1;
 }
 
@@ -262,12 +251,10 @@ onMounted(async () => {
   z-index: 2;
   width: 400px;
   max-width: 100%;
-  background: rgba(255, 255, 255, 0.94);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  background: var(--bg-card);
+  border-radius: 28px;
+  border: 0;
+  box-shadow: none;
   padding: 4px 6px;
 }
 
@@ -322,15 +309,15 @@ onMounted(async () => {
   line-height: 1.2;
 }
 .field :deep(.el-input__wrapper) {
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 0 1px rgba(203, 213, 225, 0.9) inset;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--md-outline) inset;
   padding: 2px 14px;
   transition: box-shadow 0.18s ease, background 0.18s ease;
 }
 .field :deep(.el-input__wrapper.is-focus) {
-  background: #fff;
-  box-shadow: 0 0 0 1px #3D7CF4 inset, 0 0 0 4px rgba(61, 124, 244, 0.15);
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--md-primary) inset;
 }
 .field :deep(.el-input__wrapper:hover) {
   box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.95) inset;
@@ -338,7 +325,7 @@ onMounted(async () => {
 .field :deep(.el-input__inner) {
   height: 44px;
   font-size: 14px;
-  color: #1f2937;
+  color: var(--fg);
 }
 .field :deep(.el-input__inner::placeholder) {
   color: #9aa5b1;
@@ -372,33 +359,27 @@ onMounted(async () => {
   position: relative;
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(135deg, #0a84ff, #0066d6);
-  box-shadow: 0 4px 12px rgba(10, 132, 255, 0.35);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
 }
 .captcha-box::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.06) 2px, rgba(255,255,255,0.06) 4px),
-    repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(255,255,255,0.05) 8px, rgba(255,255,255,0.05) 9px);
-  pointer-events: none;
+  content: none;
 }
 .captcha-box:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(10, 132, 255, 0.45);
+  background: var(--bg-hover);
 }
 .captcha-box.error {
-  background: linear-gradient(135deg, #ff9f43, #f36c21);
-  box-shadow: 0 4px 12px rgba(243, 108, 33, 0.32);
+  background: var(--bg-card-2);
+  color: var(--danger);
 }
 .captcha-box.error:hover {
-  box-shadow: 0 6px 16px rgba(243, 108, 33, 0.42);
+  box-shadow: none;
 }
 .captcha-box.loading {
-  background: linear-gradient(135deg, #8e9aaf, #6b7280);
-  box-shadow: 0 4px 12px rgba(107, 114, 128, 0.28);
+  background: var(--bg-card-2);
+  box-shadow: none;
 }
 .captcha-code {
   position: relative;
@@ -407,7 +388,6 @@ onMounted(async () => {
   font-size: 20px;
   font-family: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
   letter-spacing: 4px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 .captcha-icon {
   position: relative;
@@ -435,17 +415,17 @@ onMounted(async () => {
   margin-top: 4px;
   height: 46px;
   font-size: 15px;
-  letter-spacing: 6px;
+  letter-spacing: 0;
   font-weight: 600;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #3D7CF4, #2f6ae0);
+  border-radius: 999px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
   border: none;
-  box-shadow: 0 8px 20px rgba(61, 124, 244, 0.32);
+  box-shadow: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .submit-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(61, 124, 244, 0.42);
+  box-shadow: var(--shadow-card);
 }
 .submit-btn:active {
   transform: translateY(0);
@@ -472,17 +452,17 @@ onMounted(async () => {
      否则 .brand-title/.brand-sub 改成 var(--fg)/var(--muted) 后在浅色卡片上反而会看不清 -->
 <style>
 :root.dark .login-card {
-  background: rgba(30, 41, 59, 0.94) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+  background: var(--bg-card);
+  border: 0;
+  box-shadow: none;
 }
 :root.dark .login-wrap .field :deep(.el-input__wrapper) {
-  background: rgba(15, 23, 42, 0.7) !important;
-  box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.45) inset !important;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--md-outline) inset;
 }
 :root.dark .login-wrap .field :deep(.el-input__wrapper.is-focus) {
-  background: rgba(15, 23, 42, 0.92) !important;
-  box-shadow: 0 0 0 1px var(--accent) inset, 0 0 0 4px rgba(34, 197, 94, 0.18) !important;
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--md-primary) inset;
 }
 :root.dark .login-foot {
   color: var(--muted-2);

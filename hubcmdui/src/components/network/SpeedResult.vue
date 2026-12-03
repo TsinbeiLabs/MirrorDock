@@ -73,8 +73,8 @@ function formatBytes(bps) {
 
 <style scoped>
 .result { color: var(--fg); }
-.speed-hero { display: flex; align-items: center; gap: 16px; padding: 22px 24px; background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--accent-2) 14%, var(--bg-card-2))); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 16px; }
-.hero-ico { width: 48px; height: 48px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); color: var(--accent); font-size: 24px; box-shadow: 0 6px 16px rgba(15,23,42,.10); flex: 0 0 auto; }
+.speed-hero { display: flex; align-items: center; gap: 16px; padding: 22px 24px; background: var(--md-primary-container); border-radius: 24px; margin-bottom: 16px; }
+.hero-ico { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); color: var(--accent); font-size: 24px; flex: 0 0 auto; }
 .hero-readout { display: flex; align-items: baseline; gap: 8px; }
 .speed-num { font-size: 52px; font-weight: 700; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
 .speed-unit { font-size: 18px; color: var(--accent-2); font-weight: 600; }

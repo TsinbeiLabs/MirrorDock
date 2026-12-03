@@ -6,6 +6,7 @@
   "description": "HubCmdUI 前端 (Vue 3 + Vite + Element Plus)",
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock --host 127.0.0.1 --port 5174 --strictPort",
     "build": "vite build",
     "preview": "vite preview",
     "server": "cd .. && node server.js",

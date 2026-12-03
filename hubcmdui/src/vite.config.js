@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { mockApiPlugin } from './mockApi.js'
 
 // 开发时 Vite 跑在 5173，把 /api 反向代理到 Express 后端 (3000)。
 // 生产构建输出到 ../web/dist，覆盖此前废弃的 React 构建，由 Express 静态托管。
-export default defineConfig({
-  plugins: [vue()],
+export default defineConfig(({ mode }) => ({
+  plugins: [vue(), ...(mode === 'mock' ? [mockApiPlugin()] : [])],
   server: {
     port: 5173,
     proxy: {
@@ -20,4 +21,4 @@ export default defineConfig({
     // publicDir 中的静态资源（src/public/images）仍会被自动复制回 web/dist/images。
     emptyOutDir: true
   }
-})
+}))

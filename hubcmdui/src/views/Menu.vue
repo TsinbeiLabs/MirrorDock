@@ -491,18 +491,17 @@ onMounted(load)
   display: inline-block;
   width: 4px;
   height: 18px;
-  background: linear-gradient(135deg, #3D7CFA, #6366f1);
+  background: var(--md-primary);
   border-radius: 2px;
 }
 .muted { color: var(--muted); margin: 0; font-size: 13px; }
 .add-btn {
-  background: linear-gradient(135deg, #3D7CFA, #6366f1);
+  background: var(--md-primary);
   border: none;
-  box-shadow: 0 4px 14px rgba(61, 124, 250, .35);
+  box-shadow: none;
 }
 .add-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(61, 124, 250, .45);
+  box-shadow: var(--shadow-card);
 }
 
 /* 表格样式已统一迁移至全局 theme.css 的 .admin-table 系统
@@ -510,15 +509,15 @@ onMounted(load)
 
 /* ============ 编辑对话框（紧凑布局：banner 缩小 + 两列 + 紧凑选择器） ============ */
 :deep(.menu-edit-dialog) {
-  border-radius: 16px;
+  border-radius: 28px;
   overflow: hidden;
-  padding: 0;
+  padding: 24px;
   background: var(--bg-card) !important;
 }
 :deep(.menu-edit-dialog .el-dialog__header) {
   padding: 0;
   margin: 0;
-  background: linear-gradient(135deg, #3d7cfa 0%, #6366f1 100%);
+  background: transparent;
 }
 :deep(.menu-edit-dialog .el-dialog__body) {
   padding: 16px 22px 4px;
@@ -543,7 +542,6 @@ onMounted(load)
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(10px);
   font-size: 18px;
   color: #fff;
   flex-shrink: 0;
@@ -606,7 +604,7 @@ onMounted(load)
   padding: 1px 11px;
 }
 .form-input :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1px var(--accent) inset, 0 0 0 3px rgba(61, 124, 250, .12) !important;
+  box-shadow: 0 0 0 2px var(--md-primary) inset;
 }
 .form-input :deep(.el-input__inner) {
   color: var(--fg);
@@ -676,14 +674,14 @@ onMounted(load)
   font-weight: 600;
 }
 .footer-btn.primary {
-  background: linear-gradient(135deg, #3d7cfa, #6366f1);
+  background: var(--md-primary);
   border: none;
   color: #fff;
-  box-shadow: 0 4px 14px rgba(61, 124, 250, .35);
+  box-shadow: none;
 }
 .footer-btn.primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(61, 124, 250, .45);
+  box-shadow: var(--shadow-card);
 }
 .footer-btn:not(.primary) {
   background: var(--bg-card-2);
@@ -735,7 +733,7 @@ onMounted(load)
 }
 .icon-picker__preview:not(.icon-picker__preview--empty) {
   border-style: solid;
-  background: linear-gradient(135deg, rgba(61, 124, 250, .08), rgba(99, 102, 241, .08));
+  background: var(--md-primary-container);
   border-color: rgba(61, 124, 250, .35);
   color: var(--accent);
 }
@@ -784,13 +782,13 @@ onMounted(load)
   border-color: rgba(61, 124, 250, .45);
   color: var(--accent);
   transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(61, 124, 250, .12);
+  box-shadow: none;
 }
 .icon-cell--active {
-  background: linear-gradient(135deg, rgba(61, 124, 250, .12), rgba(99, 102, 241, .12));
+  background: var(--md-primary-container);
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(61, 124, 250, .2);
+  box-shadow: inset 0 0 0 2px var(--md-primary);
 }
 .icon-cell :deep(svg) { width: 16px; height: 16px; display: block; }
 .icon-cell__label {
@@ -802,7 +800,7 @@ onMounted(load)
 
 /* 「无」清空格：与普通 icon-cell 保持同尺寸，用 ⌀ 符号表示无图标 */
 .icon-cell--clear {
-  background: repeating-linear-gradient(45deg, var(--bg-card) 0 4px, transparent 4px 8px);
+  background: var(--bg-card-2);
 }
 .icon-cell__clear-mark {
   font-size: 16px;

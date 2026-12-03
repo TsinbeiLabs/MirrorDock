@@ -1,5 +1,22 @@
 // zh-TW
 export default {
+  md3: {
+    expandSidebar: '展開側欄', collapseSidebar: '收合側欄',
+    overview: '系統概覽', workspace: '工作台', service: '代理服務', manage: '管理',
+    publicSite: '映像加速頁', openMenu: '開啟導覽', closeMenu: '關閉導覽',
+    containers: '容器', searchContainers: '搜尋容器', manageContainers: '管理容器',
+    resourceTrend: '資源使用趨勢', host: '主機', uptime: '執行時間',
+    accelerator: '映像加速器', acceleratorIntro: '取得映像的代理拉取指令。',
+    imageAddress: '映像位址', generate: '產生指令', registryTitle: '可用映像倉庫',
+    registryHint: '代理位址由服務管理員設定。', tryImage: '試用 nginx:alpine',
+    commandPlaceholder: '產生的指令將在此顯示', commandReady: '拉取指令',
+    commandMore: '重新命名與清理', imageSearch: '搜尋映像', documentation: '使用文件',
+    menu: '更多連結', preview: '示範', loginTitle: '登入管理控制台',
+    searchLabel: '映像名稱或關鍵字', searchEmpty: '沒有符合的映像',
+    allSystems: '全部資源', cpuOnly: 'CPU', memoryOnly: '記憶體',
+    containerHealthy: '容器服務', proxyRoutes: '代理設定', openProxy: '管理代理',
+    viewTraffic: '流量監控', sampleImage: '範例映像', exampleDomain: '範例代理位址'
+  },
   "app": {
     "language": "語言"
   },

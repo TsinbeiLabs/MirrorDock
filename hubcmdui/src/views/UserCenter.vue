@@ -213,7 +213,7 @@ onBeforeUnmount(() => { if (relTimer) clearInterval(relTimer) })
 .page-head h2 { margin: 0 0 4px; }
 .muted { color: var(--muted); margin: 0; font-size: 13px; }
 .profile { text-align: center; }
-.avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 30px; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--md-primary-container); color: var(--md-on-primary-container); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 30px; }
 .profile h3 { margin: 0; }
 .role { color: var(--muted); margin: 4px 0 16px; text-transform: capitalize; }
 .stats { list-style: none; padding: 0; margin: 0; text-align: left; }

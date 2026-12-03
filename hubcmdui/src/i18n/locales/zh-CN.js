@@ -1,5 +1,22 @@
 // zh-CN
 export default {
+  md3: {
+    expandSidebar: '展开侧栏', collapseSidebar: '收起侧栏',
+    overview: '系统概览', workspace: '工作台', service: '代理服务', manage: '管理',
+    publicSite: '镜像加速页', openMenu: '打开导航', closeMenu: '关闭导航',
+    containers: '容器', searchContainers: '搜索容器', manageContainers: '管理容器',
+    resourceTrend: '资源使用趋势', host: '主机', uptime: '运行时间',
+    accelerator: '镜像加速器', acceleratorIntro: '获取镜像的代理拉取命令。',
+    imageAddress: '镜像地址', generate: '生成命令', registryTitle: '可用镜像仓库',
+    registryHint: '代理地址由服务管理员配置。', tryImage: '试用 nginx:alpine',
+    commandPlaceholder: '生成的命令将在这里显示', commandReady: '拉取命令',
+    commandMore: '重命名与清理', imageSearch: '搜索镜像', documentation: '使用文档',
+    menu: '更多链接', preview: '演示', loginTitle: '登录管理控制台',
+    searchLabel: '镜像名称或关键词', searchEmpty: '没有找到匹配的镜像',
+    allSystems: '全部资源', cpuOnly: 'CPU', memoryOnly: '内存',
+    containerHealthy: '容器服务', proxyRoutes: '代理配置', openProxy: '管理代理',
+    viewTraffic: '流量监控', sampleImage: '示例镜像', exampleDomain: '示例代理地址'
+  },
   "app": {
     "language": "语言"
   },

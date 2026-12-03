@@ -2,45 +2,51 @@
   <div class="dashboard">
     <div class="dash-head">
       <div>
-        <h2 class="dash-title">{{ t('dashboard.title') }}</h2>
-        <p class="dash-sub">{{ t('dashboard.subtitle') }}</p>
+        <h1 class="dash-title">{{ t('md3.overview') }}</h1>
+        <p class="dash-sub"><span class="host-dot"></span>{{ hostName }}<span class="host-detail">{{ t('md3.uptime') }} {{ upTime }}</span></p>
       </div>
       <div class="dash-actions">
         <span class="live-dot"><i></i>{{ liveText }}</span>
-        <el-button size="small" :icon="Refresh" :loading="loading" @click="refresh">{{ t('common.refresh') }}</el-button>
+        <el-button :icon="Refresh" :loading="loading" @click="refresh">{{ t('common.refresh') }}</el-button>
       </div>
     </div>
 
     <div class="dash-grid">
       <!-- KPI：CPU / 内存 / 磁盘 -->
       <div class="dash-card cell-kpi">
-        <RingStat :value="cpuVal" :label="'CPU ' + t('dashboard.load')" :sub="cpuSub" :accent="colors.cpu" :accent2="colors.cpu2" :icon="Cpu" />
+        <div class="metric-top"><span>CPU {{ t('dashboard.load') }}</span><el-icon><Cpu /></el-icon></div>
+        <div class="metric-reading">{{ cpuVal.toFixed(1) }}<small>%</small></div>
+        <div class="metric-track"><span :style="{ width: Math.min(100, cpuVal) + '%' }"></span></div>
+        <div class="metric-detail">{{ cpuSub }}</div>
         <div class="kpi-footer">
           <div class="kpi-foot-hd">
-            <span class="kpi-foot-lab">{{ t('dashboard.miniTrend') }}</span>
+            <span class="kpi-foot-lab">{{ t('dashboard.load') }}</span>
             <span class="kpi-foot-stat" :style="{ color: colors.cpu }">{{ t('dashboard.load1m') }} {{ cpuLoad1m }}</span>
           </div>
-          <Sparkline :data="history.slice(-60).map(p => p.cpu)" :color="colors.cpu" :height="34" />
         </div>
       </div>
       <div class="dash-card cell-kpi">
-        <RingStat :value="memVal" :center-value="memCenter" unit="GB" :label="t('dashboard.memUsage')" :sub="memSub" :accent="colors.mem" :accent2="colors.mem2" :icon="Monitor" />
+        <div class="metric-top"><span>{{ t('dashboard.memUsage') }}</span><el-icon><Monitor /></el-icon></div>
+        <div class="metric-reading">{{ memCenter.toFixed(1) }}<small>GB</small></div>
+        <div class="metric-track memory-track"><span :style="{ width: Math.min(100, memVal) + '%' }"></span></div>
+        <div class="metric-detail">{{ memSub }}</div>
         <div class="kpi-footer">
           <div class="kpi-foot-hd">
-            <span class="kpi-foot-lab">{{ t('dashboard.miniTrend') }}</span>
+            <span class="kpi-foot-lab">{{ memVal.toFixed(0) }}%</span>
             <span class="kpi-foot-stat" :style="{ color: colors.mem }">{{ t('dashboard.available') }} {{ fmtGB(memAvailGb) }} GB</span>
           </div>
-          <Sparkline :data="history.slice(-60).map(p => p.mem)" :color="colors.mem" :height="34" />
         </div>
       </div>
       <div class="dash-card cell-kpi">
-        <RingStat :value="diskVal" :center-value="diskCenter" unit="GB" :label="t('dashboard.diskUsage')" :sub="diskSub" :accent="colors.disk" :accent2="colors.disk2" :icon="Files" />
+        <div class="metric-top"><span>{{ t('dashboard.diskUsage') }}</span><el-icon><Files /></el-icon></div>
+        <div class="metric-reading">{{ diskCenter.toFixed(0) }}<small>GB</small></div>
+        <div class="metric-track disk-track"><span :style="{ width: Math.min(100, diskVal) + '%' }"></span></div>
+        <div class="metric-detail">{{ diskSub }}</div>
         <div class="kpi-footer">
           <div class="kpi-foot-hd">
-            <span class="kpi-foot-lab">{{ t('dashboard.miniTrend') }}</span>
+            <span class="kpi-foot-lab">{{ diskVal.toFixed(0) }}%</span>
             <span class="kpi-foot-stat" :style="{ color: colors.disk }">{{ t('dashboard.available') }} {{ fmtGB(diskAvailGb) }} GB</span>
           </div>
-          <Sparkline :data="history.slice(-60).map(p => p.disk)" :color="colors.disk" :height="34" />
         </div>
       </div>
 
@@ -65,16 +71,19 @@
             <div class="dg-lab">{{ t('dashboard.containerTotal') }}</div>
           </div>
         </div>
-        <div class="docker-foot">{{ t('dashboard.hostInfo', { host: hostName, uptime: upTime }) }}</div>
+        <router-link class="docker-foot" :to="{ name: 'docker' }">{{ t('md3.manageContainers') }}<el-icon><ArrowRight /></el-icon></router-link>
       </div>
 
       <!-- 资源趋势 -->
       <div class="dash-card cell-trend">
         <div class="card-head">
-          <span class="card-title"><el-icon><DataLine /></el-icon> {{ t('dashboard.trendTitle') }}</span>
-          <span class="card-hint">{{ trendHint }}</span>
+          <h2 class="card-title">{{ t('md3.resourceTrend') }}</h2>
+          <div class="resource-tabs" :aria-label="t('md3.resourceTrend')">
+            <button v-for="kind in ['all', 'cpu', 'memory']" :key="kind" :aria-pressed="resourceKind === kind" :class="{ selected: resourceKind === kind }" @click="resourceKind = kind">{{ t('md3.' + ({ all: 'allSystems', cpu: 'cpuOnly', memory: 'memoryOnly' }[kind])) }}</button>
+          </div>
         </div>
-        <EChart :option="trendOption" height="280px" />
+        <EChart :option="trendOption" height="270px" />
+        <p class="chart-caption">{{ trendHint }}</p>
       </div>
 
       <!-- 容器状态分布 -->
@@ -82,23 +91,23 @@
         <div class="card-head">
           <span class="card-title"><el-icon><PieChart /></el-icon> {{ t('dashboard.containerDist') }}</span>
         </div>
-        <EChart :option="donutOption" height="280px" />
+        <EChart :option="donutOption" height="180px" />
       </div>
 
       <!-- 网络流量 -->
       <div class="dash-card cell-net">
         <div class="card-head">
-          <span class="card-title"><el-icon><Connection /></el-icon> {{ t('dashboard.netTraffic') }}</span>
+          <h2 class="card-title">{{ t('dashboard.netTraffic') }}</h2>
           <span class="card-hint">{{ t('dashboard.netRealtime') }}</span>
         </div>
         <div class="net-body">
           <div class="net-row">
-            <span class="net-ic down">↓</span>
+          <span class="net-ic down" aria-hidden="true">↓</span>
             <span class="net-lab">{{ t('dashboard.netDown') }}</span>
             <span class="net-val">{{ netRxDisplay.value }} <i class="net-unit">{{ netRxDisplay.unit }}</i></span>
           </div>
           <div class="net-row">
-            <span class="net-ic up">↑</span>
+          <span class="net-ic up" aria-hidden="true">↑</span>
             <span class="net-lab">{{ t('dashboard.netUp') }}</span>
             <span class="net-val">{{ netTxDisplay.value }} <i class="net-unit">{{ netTxDisplay.unit }}</i></span>
           </div>
@@ -108,27 +117,27 @@
             <span class="net-foot-lab">{{ t('dashboard.miniTrend') }}</span>
             <span class="net-foot-stat down">{{ t('dashboard.netPeakDown') }} {{ netRxPeakDisplay.value }} {{ netRxPeakDisplay.unit }}</span>
           </div>
-          <Sparkline :data="history.slice(-60).map(p => p.netRx)" color="#10b981" :height="28" />
+          <Sparkline :data="history.slice(-60).map(p => p.netRx)" :color="pal['--success']" :height="28" />
           <div class="net-foot-hd" style="margin-top: 8px;">
             <span class="net-foot-lab"></span>
             <span class="net-foot-stat up">{{ t('dashboard.netPeakUp') }} {{ netTxPeakDisplay.value }} {{ netTxPeakDisplay.unit }}</span>
           </div>
-          <Sparkline :data="history.slice(-60).map(p => p.netTx)" color="#f97316" :height="28" />
+          <Sparkline :data="history.slice(-60).map(p => p.netTx)" :color="pal['--accent']" :height="28" />
         </div>
       </div>
 
       <!-- 容器列表 -->
       <div class="dash-card cell-list">
         <div class="card-head">
-          <span class="card-title"><el-icon><List /></el-icon> {{ t('dashboard.containerOverview', { count: containers.length }) }}</span>
-          <el-button size="small" :icon="Refresh" :loading="loading" @click="refresh">{{ t('common.refresh') }}</el-button>
+          <h2 class="card-title">{{ t('md3.containers') }} <span class="count-chip">{{ containers.length }}</span></h2>
+          <el-input v-model="containerQuery" class="container-search" :prefix-icon="Search" :placeholder="t('md3.searchContainers')" :aria-label="t('md3.searchContainers')" clearable />
         </div>
-        <el-table v-if="dockerRunning && containers.length" :data="containers" size="small" style="width: 100%">
-          <el-table-column :label="t('common.name')" prop="name" min-width="150" show-overflow-tooltip />
+        <el-table v-if="dockerRunning && containers.length" :data="filteredContainers" style="width: 100%">
+          <el-table-column :label="t('common.name')" prop="name" min-width="180" show-overflow-tooltip><template #default="{ row }"><span class="container-name"><el-icon><Box /></el-icon>{{ row.name }}</span></template></el-table-column>
           <el-table-column :label="t('dashboard.colImage')" prop="image" min-width="240" show-overflow-tooltip />
           <el-table-column :label="t('common.status')" min-width="100">
             <template #default="{ row }">
-              <el-tag :type="statusType(row.state)" size="small" effect="dark">{{ row.state }}</el-tag>
+              <span class="container-state" :class="row.state"><i></i>{{ row.state }}</span>
             </template>
           </el-table-column>
           <el-table-column label="CPU" prop="cpu" min-width="90" />
@@ -145,8 +154,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, onActivated, onDeactivated } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Box, Monitor, Cpu, Files, Refresh, DataLine, PieChart, List, Connection } from '@element-plus/icons-vue'
-import RingStat from '../components/RingStat.vue'
+import { Box, Monitor, Cpu, Files, Refresh, PieChart, ArrowRight, Search } from '@element-plus/icons-vue'
 import EChart from '../components/EChart.vue'
 import Sparkline from '../components/Sparkline.vue'
 import { useThemeColors } from '../composables/useThemeColors'
@@ -175,6 +183,9 @@ const upTime = ref('—')
 
 const dockerRunning = ref(false)
 const containers = ref([])
+const containerQuery = ref('')
+const resourceKind = ref('all')
+const filteredContainers = computed(() => containers.value.filter(c => `${c.name} ${c.image}`.toLowerCase().includes(containerQuery.value.trim().toLowerCase())))
 const runningCount = computed(() => containers.value.filter(c => c.state === 'running').length)
 const loading = ref(false)
 
@@ -376,11 +387,7 @@ async function refresh() {
 }
 
 // ---------- 配色 ----------
-const colors = {
-  cpu: '#3b82f6', cpu2: '#06b6d4',
-  mem: '#6366f1', mem2: '#a855f7',
-  disk: '#f59e0b', disk2: '#ef4444'
-}
+const colors = computed(() => ({ cpu: pal.value['--accent'], mem: pal.value['--accent-2'], disk: pal.value['--warning'] }))
 
 // ---------- 趋势图 ----------
 const trendHint = computed(() => {
@@ -403,15 +410,7 @@ const trendOption = computed(() => {
     sampling: 'lttb', large: true, data,
     lineStyle: { width: 2.5, color },
     itemStyle: { color },
-    areaStyle: {
-      color: {
-        type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-        colorStops: [
-          { offset: 0, color: color + '59' },
-          { offset: 1, color: color + '03' }
-        ]
-      }
-    }
+    areaStyle: { color, opacity: .035 }
   })
   return {
     grid: { left: 44, right: 16, top: 36, bottom: 28 },
@@ -425,7 +424,8 @@ const trendOption = computed(() => {
     legend: {
       data: ['CPU', t('dashboard.colMemory'), t('dashboard.legendDisk')], top: 4, right: 8,
       textStyle: { color: p['--fg-2'] || '#334155' },
-      itemWidth: 14, itemHeight: 8, icon: 'roundRect'
+      itemWidth: 8, itemHeight: 8, icon: 'circle',
+      selected: { CPU: resourceKind.value !== 'memory', [t('dashboard.colMemory')]: resourceKind.value !== 'cpu', [t('dashboard.legendDisk')]: resourceKind.value === 'all' }
     },
     xAxis: {
       type: 'time',
@@ -440,9 +440,9 @@ const trendOption = computed(() => {
       splitLine: { lineStyle: { color: split, type: 'dashed' } }
     },
     series: [
-      mk('CPU', history.value.map(p => [p.ts, p.cpu]), colors.cpu),
-      mk(t('dashboard.colMemory'), history.value.map(p => [p.ts, p.mem]), colors.mem),
-      mk(t('dashboard.legendDisk'), history.value.map(p => [p.ts, p.disk]), colors.disk)
+      mk('CPU', history.value.map(p => [p.ts, p.cpu]), colors.value.cpu),
+      mk(t('dashboard.colMemory'), history.value.map(p => [p.ts, p.mem]), colors.value.mem),
+      mk(t('dashboard.legendDisk'), history.value.map(p => [p.ts, p.disk]), colors.value.disk)
     ]
   }
 })
@@ -559,108 +559,81 @@ function formatUptime(seconds) {
 </script>
 
 <style scoped>
-.dashboard { display: flex; flex-direction: column; gap: 18px; }
-.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.dash-title { margin: 0; font-size: 22px; font-weight: 700; color: var(--fg); }
-.dash-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-.dash-actions { display: flex; align-items: center; gap: 12px; }
-.live-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.live-dot i {
-  width: 8px; height: 8px; border-radius: 50%; background: var(--success);
-  box-shadow: 0 0 0 0 var(--success); animation: pulse 1.8s infinite;
-}
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent); }
-  70% { box-shadow: 0 0 0 8px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-
-.dash-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-.cell-kpi { grid-column: span 3; }
-.cell-docker { grid-column: span 3; }
-.cell-trend { grid-column: span 6; }
-.cell-donut { grid-column: span 3; }
-.cell-net { grid-column: span 3; }
+.dashboard { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.dash-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.dash-title { margin: 0; font-size: 34px; font-weight: 500; letter-spacing: -1px; }
+.dash-sub { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.host-detail { margin-left: 14px; }
+.host-dot, .live-dot i, .state-dot, .container-state i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; flex-shrink: 0; }
+.dash-actions { display: flex; align-items: center; gap: 16px; }
+.live-dot { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.dash-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+.dash-card { background: var(--bg-card); border: 0; border-radius: 24px; padding: 24px; min-width: 0; }
+.cell-kpi, .cell-docker { grid-column: span 3; }
+.cell-trend { grid-column: span 8; grid-row: span 2; }
+.cell-donut, .cell-net { grid-column: span 4; }
+.cell-net { grid-column: 9 / 13; }
 .cell-list { grid-column: span 12; }
-
-.dash-card {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 14px; padding: 18px;
-  transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease;
-}
-.dash-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); border-color: var(--border-strong); }
-
-/* KPI 卡片：内容顶部对齐，底部用趋势图+副指标填满 */
-.cell-kpi.dash-card { display: flex; flex-direction: column; }
-.kpi-footer { margin-top: auto; padding-top: 14px; }
-.kpi-foot-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.kpi-foot-lab { font-size: 12px; color: var(--muted); }
-.kpi-foot-stat { font-size: 12px; font-weight: 600; }
-
-.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.card-title { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: var(--fg); }
-.card-title .el-icon { color: var(--accent); }
-.card-hint { font-size: 12px; color: var(--muted); }
-
-/* Docker 状态卡 */
-.docker-top { display: flex; align-items: center; gap: 14px; }
-.docker-ic {
-  width: 48px; height: 48px; border-radius: 12px; flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: center; font-size: 24px;
-  background: var(--accent-soft); color: var(--accent);
-}
-.cell-docker.is-bad .docker-ic { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-.docker-title { font-size: 14px; font-weight: 600; color: var(--fg-2); }
-.docker-state { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 700; margin-top: 2px; }
-/* 状态点：用 .is-ok / .is-bad 显式控制颜色，不依赖 currentColor 继承（9x9 + blur 容易吃色） */
-.state-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--muted-2);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--muted-2) 20%, transparent);
-  transition: background .2s, box-shadow .2s;
-}
-.cell-docker.is-ok  .state-dot {
-  background: var(--success);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent), 0 0 8px color-mix(in srgb, var(--success) 60%, transparent);
-  animation: docker-pulse 1.8s ease-in-out infinite;
-}
-.cell-docker.is-bad .state-dot {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent), 0 0 8px color-mix(in srgb, var(--danger) 60%, transparent);
-}
-@keyframes docker-pulse {
-  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent), 0 0 6px color-mix(in srgb, var(--success) 50%, transparent); }
-  50%      { box-shadow: 0 0 0 5px color-mix(in srgb, var(--success) 14%, transparent), 0 0 12px color-mix(in srgb, var(--success) 70%, transparent); }
-}
-.docker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 14px; }
-.dg { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
-.dg-num { font-size: 26px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
-.dg-lab { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.docker-foot { font-size: 12px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 10px; }
-
-.net-body { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-.net-row { display: flex; align-items: center; gap: 10px; }
-.net-ic { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex: 0 0 auto; }
-.net-ic.down { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
-.net-ic.up { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.cell-kpi { display: flex; flex-direction: column; }
+.metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.metric-top .el-icon { font-size: 20px; color: var(--md-primary); }
+.metric-reading { font-size: 40px; font-weight: 500; letter-spacing: -1.5px; line-height: 1.25; margin: 14px 0; font-variant-numeric: tabular-nums; }
+.metric-reading small { font-size: 16px; color: var(--muted); margin-left: 6px; font-weight: 400; letter-spacing: 0; }
+.metric-track { background: var(--md-primary-container); border-radius: 999px; height: 5px; overflow: hidden; }
+.metric-track span { display: block; height: 100%; background: var(--md-primary); border-radius: inherit; }
+.memory-track span { background: var(--accent-2); }
+.disk-track span { background: var(--warning); }
+.metric-detail { margin-top: 10px; font-size: 12px; color: var(--muted); }
+.kpi-footer { padding-top: 18px; margin-top: auto; }
+.kpi-foot-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.card-title { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; color: var(--fg); }
+.card-hint, .chart-caption { font-size: 12px; color: var(--muted); }
+.chart-caption { padding: 4px 0 0; margin: 0; }
+.cell-trend :deep(.echart) { min-height: 320px; }
+.resource-tabs { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.resource-tabs button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; font-size: 12px; }
+.resource-tabs button + button { border-left: 1px solid var(--border); }
+.resource-tabs button.selected { color: var(--md-on-primary-container); background: var(--md-primary-container); }
+.docker-top { display: flex; align-items: center; gap: 12px; }
+.docker-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; background: var(--md-primary-container); color: var(--md-primary); font-size: 22px; }
+.docker-title { font-size: 13px; color: var(--muted); }
+.docker-state { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-top: 5px; }
+.cell-docker.is-bad .state-dot { background: var(--danger); }
+.docker-grid { display: flex; gap: 28px; margin: 18px 0; }
+.dg-num { font-size: 32px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.dg-lab { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.docker-foot { display: flex; justify-content: space-between; text-decoration: none; font-size: 12px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--md-primary); }
+.net-body { display: flex; flex-direction: column; gap: 18px; }
+.net-row { display: flex; align-items: center; gap: 8px; }
+.net-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--md-primary); background: var(--md-primary-container); }
 .net-lab { font-size: 13px; color: var(--muted); }
-.net-val { margin-left: auto; font-size: 17px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
-.net-unit { font-size: 11px; font-weight: 600; color: var(--muted); font-style: normal; margin-left: 2px; }
-
-/* 网络流量卡：底部用双趋势图+峰值填满空白 */
-.cell-net.dash-card { display: flex; flex-direction: column; }
-.net-footer { margin-top: auto; padding-top: 14px; }
-.net-foot-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-.net-foot-lab { font-size: 12px; color: var(--muted); }
-.net-foot-stat { font-size: 12px; font-weight: 600; }
-.net-foot-stat.down { color: #10b981; }
-.net-foot-stat.up { color: #f97316; }
-
-@media (max-width: 1100px) {
-  .cell-kpi, .cell-docker { grid-column: span 6; }
-  .cell-trend, .cell-donut, .cell-net { grid-column: span 12; }
-}
-@media (max-width: 680px) {
-  .cell-kpi, .cell-docker, .cell-trend, .cell-donut, .cell-net, .cell-list { grid-column: span 12; }
+.net-val { margin-left: auto; font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.net-unit { font-size: 11px; font-style: normal; color: var(--muted); }
+.net-footer { padding-top: 20px; }
+.net-foot-hd { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
+.net-foot-lab { display: none; }
+.container-search { width: 240px; max-width: 100%; }
+.container-search :deep(.el-input__wrapper) { min-height: 48px; border-radius: 4px 4px 0 0; background: var(--bg-card-2); box-shadow: inset 0 -1px var(--md-outline); }
+.count-chip { font-size: 12px; padding: 3px 8px; background: var(--bg-card-2); color: var(--muted); border-radius: 6px; }
+.container-name { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.container-name .el-icon { color: var(--muted); font-size: 18px; }
+.container-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.container-state.paused i { background: var(--warning); }
+.container-state.exited i, .container-state.dead i { background: var(--muted); }
+@media (max-width: 1200px) { .cell-kpi, .cell-docker { grid-column: span 6; } .cell-trend { grid-column: span 12; grid-row: auto; } .cell-net, .cell-donut { grid-column: span 6; } }
+@media (max-width: 600px) {
+  .dashboard { gap: 20px; }
+  .dash-title { font-size: 28px; }
+  .host-detail, .live-dot { display: none; }
+  .dash-grid { gap: 12px; }
+  .dash-card { padding: 18px; border-radius: 20px; }
+  .cell-net, .cell-donut { grid-column: span 12; }
+  .metric-reading { font-size: 32px; }
+  .metric-detail { overflow-wrap: anywhere; }
+  .kpi-foot-hd { display: block; }
+  .kpi-foot-lab { display: none; }
+  .docker-grid { gap: 18px; }
+  .container-search { width: 100%; }
 }
 </style>

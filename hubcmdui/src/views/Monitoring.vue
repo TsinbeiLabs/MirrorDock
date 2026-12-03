@@ -20,9 +20,7 @@
       </div>
       <el-switch
         v-model="enabled"
-        :active-text="t('common.enabled')"
-        :inactive-text="t('monitoring.disable')"
-        inline-prompt
+        :aria-label="t('monitoring.title')"
         :loading="toggling"
         @change="onToggle"
       />
@@ -36,36 +34,38 @@
         </template>
 
         <div class="provider-label">{{ t('monitoring.notificationMethod') }}</div>
-        <div class="provider-cards">
-          <div
+        <div class="provider-cards" role="radiogroup" :aria-label="t('monitoring.notificationMethod')">
+          <button type="button"
             class="provider-card"
             :class="{ active: form.notificationType === 'wechat' }"
             role="radio"
             :aria-checked="form.notificationType === 'wechat'"
             tabindex="0"
             @click="form.notificationType = 'wechat'"
-            @keyup.enter="form.notificationType = 'wechat'"
+             @keyup.enter="form.notificationType = 'wechat'"
+             @keydown.space.prevent="form.notificationType = 'wechat'"
           >
             <div class="pc-ico wechat"><el-icon><ChatDotRound /></el-icon></div>
             <div class="pc-name">{{ t('monitoring.wechat') }}</div>
             <div class="pc-desc">{{ t('monitoring.wechatDesc') }}</div>
             <el-icon v-if="form.notificationType === 'wechat'" class="pc-check"><CircleCheck /></el-icon>
-          </div>
+          </button>
 
-          <div
+          <button type="button"
             class="provider-card"
             :class="{ active: form.notificationType === 'telegram' }"
             role="radio"
             :aria-checked="form.notificationType === 'telegram'"
             tabindex="0"
             @click="form.notificationType = 'telegram'"
-            @keyup.enter="form.notificationType = 'telegram'"
+             @keyup.enter="form.notificationType = 'telegram'"
+             @keydown.space.prevent="form.notificationType = 'telegram'"
           >
             <div class="pc-ico telegram"><el-icon><ChatLineRound /></el-icon></div>
             <div class="pc-name">Telegram</div>
             <div class="pc-desc">{{ t('monitoring.telegramDesc') }}</div>
             <el-icon v-if="form.notificationType === 'telegram'" class="pc-check"><CircleCheck /></el-icon>
-          </div>
+          </button>
         </div>
 
         <el-form label-position="top" class="mon-form">
@@ -101,13 +101,12 @@
 
         <div class="traffic-divider" />
 
-        <div class="traffic-head"><el-icon><DataLine /></el-icon> {{ t('monitoring.trafficAlertTitle') }}</div>
-        <el-form label-position="top" class="mon-form">
-          <el-form-item>
-            <el-switch v-model="form.enableTrafficAlert" :active-text="t('common.enabled')" :inactive-text="t('monitoring.disable')" inline-prompt />
-            <div class="field-hint">{{ t('monitoring.trafficAlertHint') }}</div>
-          </el-form-item>
-          <div class="traffic-grid" :class="{ disabled: !form.enableTrafficAlert }">
+        <div class="traffic-setting-row">
+          <div class="traffic-setting-copy"><h3 id="traffic-alert-title">{{ t('monitoring.trafficAlertTitle') }}</h3><p id="traffic-alert-hint">{{ t('monitoring.trafficAlertHint') }}</p></div>
+          <el-switch v-model="form.enableTrafficAlert" :aria-label="t('monitoring.trafficAlertTitle')" aria-describedby="traffic-alert-hint" />
+        </div>
+        <el-form label-position="top" class="mon-form" :disabled="!form.enableTrafficAlert">
+          <div class="traffic-grid">
             <el-form-item :label="t('monitoring.rxThreshold')" class="traffic-field">
               <el-input-number v-model="form.rxRateThreshold" :min="0" :step="10" controls-position="right" />
               <span class="unit">MB/s</span>
@@ -259,8 +258,9 @@ onMounted(load)
   width: 46px; height: 46px; flex: 0 0 auto;
   display: flex; align-items: center; justify-content: center;
   border-radius: 13px; color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 8px 20px var(--accent-soft);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: none;
   font-size: 22px;
 }
 .head-text h2 { margin: 0 0 3px; font-size: 20px; letter-spacing: -0.01em; }
@@ -281,10 +281,10 @@ onMounted(load)
 .status-banner.on .sb-ico { color: var(--success); }
 .sb-text { flex: 1; min-width: 0; }
 .sb-title { font-size: 15px; font-weight: 700; color: var(--fg); }
-.sb-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.sb-sub { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.7; max-width: 64ch; overflow-wrap: anywhere; }
 
 /* 分区网格 */
-.mon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.mon-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 24px; margin-bottom: 24px; align-items: start; }
 .section-card { background: var(--bg-card); border-color: var(--border); }
 :deep(.el-card) { background: var(--bg-card); border-color: var(--border); }
 .sec-head { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--fg); }
@@ -297,36 +297,42 @@ onMounted(load)
 .provider-card {
   position: relative; cursor: pointer;
   border: 1.5px solid var(--border); border-radius: 12px;
-  padding: 14px; background: var(--bg-card-2);
-  transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+  padding: 18px; background: var(--bg-card); text-align: left; font: inherit;
+  transition: border-color .18s ease, background .18s ease;
 }
-.provider-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-.provider-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 6px 16px var(--accent-soft); }
+.provider-card:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+.provider-card.active { border-color: var(--md-primary); background: var(--md-primary-container); }
 .provider-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pc-ico { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; margin-bottom: 10px; }
 .pc-ico.wechat { background: #07c160; }
 .pc-ico.telegram { background: #229ed9; }
 .pc-name { font-size: 14px; font-weight: 700; color: var(--fg); }
-.pc-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pc-desc { font-size: 12px; color: var(--fg-2); margin-top: 6px; line-height: 1.6; }
 .pc-check { position: absolute; top: 10px; right: 10px; color: var(--accent); font-size: 18px; }
 
 /* 表单：与上方 provider-card 内容区左右对齐（卡片内边距 14px） */
-.mon-form { margin-top: 4px; padding: 0 14px; }
+.mon-form { margin-top: 24px; padding: 0; }
 .mon-form :deep(.el-form-item__label) {
   font-size: 12px;
   font-weight: 600;
   color: var(--fg-2);
   padding-bottom: 4px;
 }
-.field-hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
+.field-hint { flex-basis: 100%; font-size: 12px; color: var(--muted); line-height: 1.7; margin: 8px 12px 0; max-width: 64ch; overflow-wrap: anywhere; }
 .unit { margin-left: 8px; color: var(--muted); font-size: 13px; }
-.test-btn { width: calc(100% - 28px); margin: 14px 14px 0; }
+.test-btn { margin: 16px 0 0; }
 
-.traffic-divider { height: 1px; background: var(--border); margin: 6px 14px 14px; }
+.traffic-divider { height: 1px; background: var(--border); margin: 28px 0; }
+.traffic-setting-row { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 28px; }
+.traffic-setting-copy { flex: 1; min-width: 0; }
+.traffic-setting-copy h3 { margin: 0; font-size: 16px; font-weight: 500; }
+.traffic-setting-copy p { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); max-width: 60ch; }
+.traffic-setting-row > .el-switch { flex-shrink: 0; margin-top: 2px; }
 .traffic-head { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--fg); margin: 0 14px 10px; }
 .traffic-head .el-icon { color: var(--accent); }
-.traffic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-.traffic-grid.disabled { opacity: .55; pointer-events: none; }
+.traffic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; }
+.traffic-grid :deep(.el-input-number) { width: calc(100% - 48px); min-width: 80px; }
+.traffic-grid .unit { width: 40px; margin-left: 8px; font-size: 12px; }
 .traffic-field :deep(.el-form-item__content) { flex-wrap: wrap; align-items: center; }
 .traffic-field .unit { margin-left: 8px; color: var(--muted); font-size: 13px; }
 .traffic-field .field-hint { width: 100%; margin-top: 5px; font-size: 12px; color: var(--muted); line-height: 1.5; }
@@ -336,6 +342,7 @@ onMounted(load)
 @media (max-width: 880px) {
   .mon-grid { grid-template-columns: 1fr; }
 }
+@media (max-width: 480px) { .traffic-grid { grid-template-columns: 1fr; } .status-banner { align-items: flex-start; } .sb-ico { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .provider-card, .status-banner { transition: none; }
   .provider-card:hover { transform: none; }

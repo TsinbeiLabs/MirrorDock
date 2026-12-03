@@ -197,8 +197,9 @@ async function run(type) {
   display: flex; align-items: center; justify-content: center;
   border-radius: 13px;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 8px 20px var(--accent-soft);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: none;
   font-size: 22px;
 }
 .head-text h2 { margin: 0 0 3px; font-size: 20px; letter-spacing: -0.01em; }

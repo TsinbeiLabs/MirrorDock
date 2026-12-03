@@ -40,6 +40,7 @@
         </el-table-column>
         <el-table-column :label="t('common.actions')" min-width="320" fixed="right">
           <template #default="{ row }">
+            <div class="container-actions">
             <el-button
               size="small"
               type="success"
@@ -65,6 +66,7 @@
               <el-button size="small" type="danger">{{ t('common.delete') }}</el-button>
               </template>
             </el-popconfirm>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -220,6 +222,8 @@ onMounted(load)
 .table-card :deep(.el-table__row:hover > td) { background: var(--bg-hover) !important; }
 .table-card :deep(.el-table--striped .el-table__body tr.el-table__row--striped td) { background: var(--bg-card-2); }
 .mono { font-family: 'Fira Code', ui-monospace, monospace; color: var(--fg-2); }
+.container-actions { display: flex; flex-wrap: wrap; gap: 10px 8px; padding-block: 4px; }
+.container-actions :deep(.el-button + .el-button) { margin-left: 0; }
 .logs-box {
   background: var(--code-bg); color: var(--fg); padding: 14px;
   border-radius: 8px; max-height: 420px; overflow: auto;

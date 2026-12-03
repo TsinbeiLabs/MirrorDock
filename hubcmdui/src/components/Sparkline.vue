@@ -5,13 +5,7 @@
     preserveAspectRatio="none"
     :style="{ height: height + 'px' }"
   >
-    <defs>
-      <linearGradient :id="gid" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" :stop-color="color" stop-opacity="0.35" />
-        <stop offset="100%" :stop-color="color" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-    <path v-if="areaPath" :d="areaPath" :fill="`url(#${gid})`" />
+    <path v-if="areaPath" :d="areaPath" :fill="color" fill-opacity="0.06" />
     <path
       v-if="linePath"
       :d="linePath"
@@ -36,7 +30,6 @@ const props = defineProps({
 const w = 120
 const h = props.height
 const pad = 3
-const gid = 'spark-' + Math.random().toString(36).slice(2, 9)
 
 const points = computed(() => {
   const arr = (props.data || []).map(v => Number(v)).filter(v => isFinite(v))
