@@ -154,6 +154,13 @@ export default {
     "landingSwitchDesc": "关闭后前台落地页不展示任何内容（管理员可在后台随时重新打开）",
     "landingEnabledToast": "已开启前台展示",
     "landingDisabledToast": "已关闭前台展示"
+    ,"icpSectionTitle": "备案信息"
+    ,"icpSectionDesc": "可选显示在公开首页底部，默认关闭。"
+    ,"saveIcp": "保存备案信息"
+    ,"icpSwitchLabel": "显示备案号"
+    ,"icpSwitchDesc": "开启后，备案号会显示在公开首页页脚。"
+    ,"icpNumberPlaceholder": "例如：浙ICP备2023028178号-2"
+    ,"icpSaved": "备案信息已保存"
   },
   "dashboard": {
     "title": "系统看板",

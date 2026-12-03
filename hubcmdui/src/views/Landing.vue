@@ -75,7 +75,7 @@
       </template>
       <ResourceCatalog v-else :category="section" />
     </main>
-    <footer class="public-footer"><span>MirrorDock</span><a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub <el-icon><TopRight /></el-icon></a></footer>
+    <footer class="public-footer"><span>MirrorDock</span><span v-if="icpConfig.enabled && icpConfig.number" class="icp-link">{{ icpConfig.number }}</span><a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub <el-icon><TopRight /></el-icon></a></footer>
     <button v-if="showBackTop" class="back-top icon-button" :aria-label="t('landing.backToTop')" @click="scrollToTop"><el-icon><Top /></el-icon></button>
   </div>
 </template>
@@ -98,6 +98,7 @@ const isPreview = import.meta.env.MODE === 'mock'
 const defaultLogo = '/images/mirrordock.svg'
 const logo = ref(defaultLogo)
 const githubUrl = ref('https://github.com/TsinbeiLabs/MirrorDock')
+const icpConfig = reactive({ enabled: false, number: '' })
 const visible = ref(null)
 const menuItems = ref([])
 const registries = ref([])
@@ -281,7 +282,10 @@ onMounted(async () => {
   if (config.status === 'fulfilled' && config.value?.logo) logo.value = config.value.logo
   if (registry.status === 'fulfilled') registries.value = registry.value.filter(r => r.registryId).map(r => ({ ...r, id: r.registryId, proxyUrl: r.proxyUrl || '', icon: r.icon || registryBrand(r.registryId).icon, color: r.color || registryBrand(r.registryId).color }))
   if (menu.status === 'fulfilled') menuItems.value = menu.value
-  if (site.status === 'fulfilled' && site.value?.githubUrl) githubUrl.value = site.value.githubUrl
+  if (site.status === 'fulfilled') {
+    if (site.value?.githubUrl) githubUrl.value = site.value.githubUrl
+    Object.assign(icpConfig, site.value?.icpConfig || {})
+  }
   if (documentation.status === 'fulfilled') { docs.value = documentation.value; if (docs.value.length) await loadDoc(docs.value[0]) }
   else docsError.value = t('landing.docLoadFailedReason', { reason: documentation.reason.message })
   docsLoading.value = false
@@ -407,6 +411,7 @@ details[open] summary .el-icon { transform: rotate(180deg); }
 .markdown-body :deep(img) { max-width: 100%; }
 .public-footer { max-width: 1136px; padding: 24px 0; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
 .public-footer a { display: flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
+.icp-link { color: var(--muted); }
 .back-top { position: fixed; right: 24px; bottom: 24px; background: var(--md-primary-container); box-shadow: var(--shadow-hover); }
 @media (max-width: 1000px) { .registry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .public-header .text-button { display: none; } .public-main { padding-top: 24px; } }
 @media (max-width: 700px) {

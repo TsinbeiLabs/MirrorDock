@@ -118,6 +118,10 @@ class ConfigServiceDB {
       useHttps: false,
       proxyDomain: 'registry-1.docker.io',
       logo: '',
+      icpConfig: {
+        enabled: false,
+        number: ''
+      },
       menuItems: [
         {
           text: "首页",

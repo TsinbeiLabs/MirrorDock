@@ -154,6 +154,13 @@ export default {
     "landingSwitchDesc": "When disabled, the landing page shows nothing to visitors. Admins can re-enable it from the admin panel.",
     "landingEnabledToast": "Landing page enabled",
     "landingDisabledToast": "Landing page disabled"
+    ,"icpSectionTitle": "ICP filing information"
+    ,"icpSectionDesc": "Optionally show the filing number in the public footer. Disabled by default."
+    ,"saveIcp": "Save filing information"
+    ,"icpSwitchLabel": "Show filing number"
+    ,"icpSwitchDesc": "When enabled, the filing number appears in the public homepage footer."
+    ,"icpNumberPlaceholder": "For example: 浙ICP备2023028178号-2"
+    ,"icpSaved": "Filing information saved"
   },
   "dashboard": {
     "title": "System Dashboard",

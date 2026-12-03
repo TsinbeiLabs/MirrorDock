@@ -14,21 +14,26 @@ const DEFAULT_GITHUB_URL = 'https://github.com/TsinbeiLabs/MirrorDock';
 // 前台落地页（/）是否展示。默认开启；后端存储键 configs.landingVisible。
 const LANDING_VISIBLE_KEY = 'landingVisible';
 const DEFAULT_LANDING_VISIBLE = true;
+const DEFAULT_ICP_CONFIG = Object.freeze({ enabled: false, number: '' });
 
 // 公开接口：获取站点锁定信息（无需登录）
 router.get('/', async (req, res) => {
   try {
     const githubUrl = (await configServiceDB.getLockedGithubUrl()) || DEFAULT_GITHUB_URL;
+    const config = await configServiceDB.getConfig('icpConfig');
+    const icpConfig = config && typeof config === 'object' ? { ...DEFAULT_ICP_CONFIG, ...config } : DEFAULT_ICP_CONFIG;
     res.json({
       githubUrl,
       year: new Date().getFullYear(),
-      siteName: 'MirrorDock'
+      siteName: 'MirrorDock',
+      icpConfig
     });
   } catch (error) {
     res.json({
       githubUrl: DEFAULT_GITHUB_URL,
       year: new Date().getFullYear(),
-      siteName: 'MirrorDock'
+      siteName: 'MirrorDock',
+      icpConfig: DEFAULT_ICP_CONFIG
     });
   }
 });

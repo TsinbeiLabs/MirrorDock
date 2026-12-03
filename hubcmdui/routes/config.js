@@ -23,7 +23,7 @@ function stripLocked(config) {
 // 匿名用户（如公共落地页）可读的配置白名单。
 // 落地页仅需要 logo / proxyDomain 等非敏感字段；monitoringConfig 里的
 // webhookUrl / telegramToken 等凭据绝不能在未登录时下发。
-const PUBLIC_CONFIG_KEYS = ['theme', 'language', 'logo', 'proxyDomain'];
+const PUBLIC_CONFIG_KEYS = ['theme', 'language', 'logo', 'proxyDomain', 'icpConfig'];
 
 function publicConfig(config) {
   if (!config || typeof config !== 'object') return {};

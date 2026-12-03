@@ -154,6 +154,13 @@ export default {
     "landingSwitchDesc": "關閉後前台落地頁不展示任何內容（管理員可於後台隨時重新開啟）",
     "landingEnabledToast": "已開啟前台展示",
     "landingDisabledToast": "已關閉前台展示"
+    ,"icpSectionTitle": "備案資訊"
+    ,"icpSectionDesc": "可選顯示在公開首頁底部，預設關閉。"
+    ,"saveIcp": "保存備案資訊"
+    ,"icpSwitchLabel": "顯示備案號"
+    ,"icpSwitchDesc": "開啟後，備案號會顯示在公開首頁頁腳。"
+    ,"icpNumberPlaceholder": "例如：浙ICP备2023028178号-2"
+    ,"icpSaved": "備案資訊已保存"
   },
   "dashboard": {
     "title": "系統看板",

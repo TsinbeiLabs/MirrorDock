@@ -37,6 +37,20 @@
       </el-form>
     </el-card>
 
+    <!-- ============ 备案信息 ============ -->
+    <el-card shadow="never" class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-landing"><el-icon><Document /></el-icon></div>
+        <div style="flex: 1;"><div class="section-title">{{ t('basic.icpSectionTitle') }}</div><div class="muted">{{ t('basic.icpSectionDesc') }}</div></div>
+        <el-button type="primary" :loading="loadingIcp" @click="onSaveIcp"><el-icon><Check /></el-icon>{{ t('basic.saveIcp') }}</el-button>
+      </div>
+      <div class="landing-row">
+        <div class="landing-info"><div class="landing-name">{{ t('basic.icpSwitchLabel') }}</div><div class="landing-desc">{{ t('basic.icpSwitchDesc') }}</div></div>
+        <el-switch v-model="icpForm.enabled" />
+      </div>
+      <el-input v-model="icpForm.number" :placeholder="t('basic.icpNumberPlaceholder')" clearable class="icp-input" />
+    </el-card>
+
     <!-- ============ 前台展示开关 ============ -->
     <el-card shadow="never" class="section-card">
       <div class="section-head">
@@ -156,7 +170,7 @@
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Picture, Check, Box, Files, View, WarningFilled, InfoFilled, Connection, Lightning, Cpu } from '@element-plus/icons-vue'
+import { Picture, Check, Box, Files, View, Document, WarningFilled, InfoFilled, Connection, Lightning, Cpu } from '@element-plus/icons-vue'
 import {
   getConfig,
   saveConfig,
@@ -174,6 +188,8 @@ const loadingReg = ref(false)
 const loadingLogo = ref(false)
 const loadingLanding = ref(false)
 const savingId = ref(null)
+const loadingIcp = ref(false)
+const icpForm = ref({ enabled: false, number: '' })
 const elementIcons = { 'el-box': Box, 'el-connection': Connection, 'el-lightning': Lightning, 'el-cpu': Cpu }
 const registryIconDefaults = { quay: '/images/registry/quay.svg', k8s: '/images/registry/kubernetes.svg', elastic: '/images/registry/elastic.svg', nvcr: '/images/registry/nvidia.svg' }
 function normalizedIcon(registry) {
@@ -214,6 +230,7 @@ async function loadLogo() {
   try {
     const cfg = await getConfig()
     logoForm.value.logoUrl = (cfg && cfg.logo) || ''
+    icpForm.value = { enabled: !!cfg?.icpConfig?.enabled, number: cfg?.icpConfig?.number || '' }
   } catch (e) {
     // 静默失败（容错）
   }
@@ -271,6 +288,19 @@ async function onSaveLogo() {
     ElMessage.error(t('basic.saveFailed', { msg: e.response?.data?.error || e.message }))
   } finally {
     loadingLogo.value = false
+  }
+}
+
+async function onSaveIcp() {
+  loadingIcp.value = true
+  try {
+    const cfg = await getConfig().catch(() => ({}))
+    await saveConfig({ ...(cfg || {}), icpConfig: { enabled: !!icpForm.value.enabled, number: icpForm.value.number.trim() } })
+    ElMessage.success(t('basic.icpSaved'))
+  } catch (e) {
+    ElMessage.error(t('basic.saveFailed', { msg: e.response?.data?.error || e.message }))
+  } finally {
+    loadingIcp.value = false
   }
 }
 
@@ -369,7 +399,9 @@ onMounted(() => {
   display: flex; align-items: center; justify-content: center;
   color: #fff; font-size: 22px; flex-shrink: 0;
 }
+
 .reg-icon img { width: 28px; height: 28px; object-fit: contain; }
+.icp-input { max-width: 520px; margin-top: 16px; }
 .reg-meta { flex: 1; min-width: 0; }
 .reg-name {
   font-weight: 600; color: var(--fg); font-size: 14px; line-height: 1.2;
