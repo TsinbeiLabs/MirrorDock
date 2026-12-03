@@ -7,6 +7,7 @@ RUN npm install --omit=dev
 COPY src/package.json src/package-lock.json* ./src/
 RUN cd src && npm install
 COPY src/ ./src/
+COPY lib/resourceCatalog.json ./lib/resourceCatalog.json
 
 COPY config/ ./config/
 

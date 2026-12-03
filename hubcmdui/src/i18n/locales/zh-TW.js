@@ -1,5 +1,13 @@
 // zh-TW
 export default {
+  resources: {
+    title: '開發資源加速', subtitle: '容器映像、套件、字型與前端依賴。',
+    categories: { containers: '容器映像', packages: '套件', fonts: '字型', libraries: '前端程式庫', source: '原始碼與 API', avatars: '頭像與圖示' },
+    path: '資源路徑', address: '代理位址', usage: '使用設定',
+    readOnly: '僅提供公開資源的讀取與下載，不轉送帳號憑證或發佈請求。',
+    npmNote: '這是 npm Registry。/npm/ 仍是 jsDelivr 套件檔案 CDN，兩者不能互換。',
+    loadError: '資源目錄載入失敗'
+  },
   md3: {
     expandSidebar: '展開側欄', collapseSidebar: '收合側欄',
     overview: '系統概覽', workspace: '工作台', service: '代理服務', manage: '管理',
@@ -64,6 +72,7 @@ export default {
     "pleaseFill": "請填寫完整"
   },
   "nav": {
+    "resources": "資源路由",
     "dashboard": "系統看板",
     "basic": "基本配置",
     "runtimeSettings": "系統參數",

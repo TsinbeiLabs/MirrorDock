@@ -101,6 +101,7 @@ export const validateResetToken = (token) =>
 
 // ============ 配置 / 菜单 / Registry ============
 export const getConfig = () => api.get('/config').then(r => r.data)
+export const getResourceCatalog = () => api.get('/resources').then(r => r.data)
 // 站点锁定信息（GitHub 地址等，后端加密存储且不可更改）
 export const getSiteInfo = () => api.get('/site').then(r => r.data)
 // 前台落地页（/）展示开关：公开读、后管写（requireLogin）

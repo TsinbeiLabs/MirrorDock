@@ -1,5 +1,13 @@
 // en
 export default {
+  resources: {
+    title: 'Developer resource proxy', subtitle: 'Container images, packages, fonts and frontend dependencies.',
+    categories: { containers: 'Container images', packages: 'Packages', fonts: 'Fonts', libraries: 'Frontend libraries', source: 'Source and APIs', avatars: 'Avatars and icons' },
+    path: 'Resource path', address: 'Proxy URL', usage: 'Client configuration',
+    readOnly: 'Read and download public resources only. Credentials and publishing requests are not forwarded.',
+    npmNote: 'This is the npm registry. /npm/ remains the jsDelivr file CDN; they are not interchangeable.',
+    loadError: 'Could not load the resource catalog'
+  },
   md3: {
     expandSidebar: 'Expand sidebar', collapseSidebar: 'Collapse sidebar',
     overview: 'System overview', workspace: 'Workspace', service: 'Proxy service', manage: 'Management',
@@ -64,6 +72,7 @@ export default {
     "pleaseFill": "Please fill in completely"
   },
   "nav": {
+    "resources": "Resource routes",
     "dashboard": "Dashboard",
     "basic": "Basic Config",
     "runtimeSettings": "System Settings",

@@ -26,3 +26,17 @@ npm run dev:mock
 - 管理文案沿用已有名词和动作：配置、代理、容器、保存、启用、停用；标题、字段说明与操作按钮分层，不把实现细节当作页面说明。
 
 这是一版可交互的视觉预览。生产验收还需要接入真实 API，核对各管理页的配置、权限和错误状态。
+
+## 资源路由
+
+公开页的“开发资源加速”从同一份 `lib/resourceCatalog.json` 读取资源定义，生产 Express 入口和本地资源预览共用 `services/resourceGateway.js`。资源服务只允许 `GET`、`HEAD` 和 `OPTIONS`，源站固定在目录中，禁止任意目标 URL。
+
+| 分类 | 路径 | 服务 |
+| --- | --- | --- |
+| 容器镜像 | 独立 Registry Host 下的 `/v2/` | Docker Hub、GHCR、GCR、Quay、Kubernetes、MCR、Elastic、NVIDIA NGC |
+| 软件包 | `/packages/npm/`、`/packages/pypi/`、`/packages/maven/`、`/packages/go/`、`/packages/cargo/` | npm、PyPI、Maven Central、Go Modules、Cargo |
+| 字体 | `/fonts/google/` | Google Fonts CSS 与字体文件 |
+| 前端库 | `/npm/`、`/gh/`、`/libraries/cdnjs/`、`/libraries/google/` | 保留 jsDelivr 兼容入口，另提供 cdnjs 与 Google Hosted Libraries |
+| 源码与 API | `/github/raw/`、`/github/api/` | GitHub Raw 与 GitHub API |
+
+`/gh/` 与 `/npm/` 保留旧兼容路径。资源元数据中的下载地址会改写到同一分类的本地入口，二进制文件保留 Range 与缓存相关响应头。Docker Registry 客户端继续使用独立 Host 的 `/v2/` 协议入口。

@@ -123,6 +123,11 @@ app.use((req, res, next) => {
 // 使用我们的路由注册函数加载所有路由
 logger.info('注册所有应用路由...');
 const registerRoutes = require('./routes');
+const { createResourceGateway } = require('./services/resourceGateway');
+const resourceGateway = createResourceGateway();
+app.use((req, res, next) => {
+  resourceGateway(req, res).then(handled => { if (!handled) next(); }).catch(next);
+});
 registerRoutes(app);
 
 // 提供兼容层以确保旧接口继续工作

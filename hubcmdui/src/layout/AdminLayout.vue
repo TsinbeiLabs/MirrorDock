@@ -57,7 +57,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Odometer, Cpu, Connection, Document, Operation, Histogram, Monitor, User, Sunny, Moon, Setting, DataLine, Lock, Tools, Files, Fold, Expand, ArrowDown } from '@element-plus/icons-vue'
+import { Odometer, Cpu, Connection, Document, Operation, Histogram, Monitor, User, Sunny, Moon, Setting, DataLine, Lock, Tools, Files, Fold, Expand, ArrowDown, Collection } from '@element-plus/icons-vue'
 import { getConfig, getUserInfo, logout } from '../services'
 import { useTheme } from '../composables/useTheme'
 import { useAuth } from '../composables/useAuth'
@@ -69,7 +69,7 @@ const groups = [
     { name: 'traffic', icon: DataLine }, { name: 'network', icon: Histogram }
   ] },
   { label: 'service', items: [
-    { name: 'goproxy', icon: Connection }, { name: 'basic', icon: Setting },
+    { name: 'goproxy', icon: Connection }, { name: 'resources', icon: Collection }, { name: 'basic', icon: Setting },
     { name: 'cache', icon: Files }, { name: 'ipaccess', icon: Lock }, { name: 'monitoring', icon: Monitor }
   ] },
   { label: 'manage', items: [

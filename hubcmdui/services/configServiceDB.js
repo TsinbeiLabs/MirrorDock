@@ -350,10 +350,10 @@ class ConfigServiceDB {
         name: 'Docker Hub',
         icon: 'fab fa-docker',
         color: '#2496ED',
-        prefix: '',
+         prefix: 'docker.io',
         description: 'Docker 官方镜像仓库',
         proxy_url: 'registry-1.docker.io',
-        enabled: true,
+         enabled: true,
         sort_order: 1
       },
       {
@@ -364,7 +364,7 @@ class ConfigServiceDB {
         prefix: 'ghcr.io',
         description: 'GitHub 容器镜像仓库',
         proxy_url: '',
-        enabled: false,
+         enabled: true,
         sort_order: 2
       },
       {
@@ -375,7 +375,7 @@ class ConfigServiceDB {
         prefix: 'quay.io',
         description: 'Red Hat Quay 容器镜像仓库',
         proxy_url: '',
-        enabled: false,
+         enabled: true,
         sort_order: 3
       },
       {
@@ -386,7 +386,7 @@ class ConfigServiceDB {
         prefix: 'gcr.io',
         description: 'Google 容器镜像仓库',
         proxy_url: '',
-        enabled: false,
+         enabled: true,
         sort_order: 4
       },
       {
@@ -397,7 +397,7 @@ class ConfigServiceDB {
         prefix: 'registry.k8s.io',
         description: 'Kubernetes 官方镜像仓库',
         proxy_url: '',
-        enabled: false,
+         enabled: true,
         sort_order: 5
       },
       {
@@ -408,7 +408,7 @@ class ConfigServiceDB {
         prefix: 'mcr.microsoft.com',
         description: 'Microsoft 容器镜像仓库',
         proxy_url: '',
-        enabled: false,
+         enabled: true,
         sort_order: 6
       },
       {
@@ -419,7 +419,7 @@ class ConfigServiceDB {
         prefix: 'docker.elastic.co',
         description: 'Elastic 官方镜像仓库',
         proxy_url: '',
-        enabled: false,
+         enabled: true,
         sort_order: 7
       },
       {
@@ -430,7 +430,7 @@ class ConfigServiceDB {
         prefix: 'nvcr.io',
         description: 'NVIDIA GPU 容器镜像仓库',
         proxy_url: '',
-        enabled: false,
+         enabled: true,
         sort_order: 8
       }
     ];
@@ -539,19 +539,19 @@ class ConfigServiceDB {
         'SELECT * FROM registry_configs WHERE enabled = 1 ORDER BY sort_order'
       );
       
-      // 如果没有启用的配置，返回默认的 Docker Hub
+      // 如果没有启用的配置，返回完整默认 Registry 集合。
       if (!configs || configs.length === 0) {
-        return [{
-          registryId: 'docker-hub',
-          name: 'Docker Hub',
-          icon: 'fab fa-docker',
-          color: '#2496ED',
-          prefix: '',
-          description: 'Docker 官方镜像仓库',
-          proxyUrl: '',
+        return this.getDefaultRegistryConfigs().map(config => ({
+          registryId: config.registry_id,
+          name: config.name,
+          icon: config.icon,
+          color: config.color,
+          prefix: config.prefix,
+          description: config.description,
+          proxyUrl: config.proxy_url,
           enabled: true,
-          sortOrder: 1
-        }];
+          sortOrder: config.sort_order
+        }));
       }
       
       return configs.map(config => ({
@@ -567,18 +567,18 @@ class ConfigServiceDB {
       }));
     } catch (error) {
       logger.error('获取启用的 Registry 配置失败:', error);
-      // 返回默认的 Docker Hub 配置
-      return [{
-        registryId: 'docker-hub',
-        name: 'Docker Hub',
-        icon: 'fab fa-docker',
-        color: '#2496ED',
-        prefix: '',
-        description: 'Docker 官方镜像仓库',
-        proxyUrl: '',
+      // 数据库不可用时同样返回完整默认 Registry 集合。
+      return this.getDefaultRegistryConfigs().map(config => ({
+        registryId: config.registry_id,
+        name: config.name,
+        icon: config.icon,
+        color: config.color,
+        prefix: config.prefix,
+        description: config.description,
+        proxyUrl: config.proxy_url,
         enabled: true,
-        sortOrder: 1
-      }];
+        sortOrder: config.sort_order
+      }));
     }
   }
 

@@ -8,6 +8,7 @@
     "start-only": "node server.js",
     "dev": "node ./scripts/dev.js",
     "test": "jest",
+    "test:resources": "node --test test/resourceGateway.node.js",
     "init": "node scripts/init-complete.js",
     "setup": "npm install && node scripts/init-complete.js && echo 'SQLite系统安装完成，请使用 npm start 启动服务'"
   },

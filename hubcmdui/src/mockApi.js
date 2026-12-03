@@ -1,8 +1,14 @@
+import resourceCatalog from '../lib/resourceCatalog.json'
+
 const registries = [
   { registryId: 'docker-hub', name: 'Docker Hub', icon: 'fab fa-docker', color: '#2496ed', prefix: 'docker.io' },
   { registryId: 'ghcr', name: 'GHCR', icon: 'fab fa-github', color: '#7c4dff', prefix: 'ghcr.io' },
-  { registryId: 'quay', name: 'Quay', icon: 'fas fa-cube', color: '#00897b', prefix: 'quay.io' },
-  { registryId: 'k8s', name: 'Kubernetes', icon: 'fas fa-dharmachakra', color: '#326ce5', prefix: 'registry.k8s.io' }
+  { registryId: 'quay', name: 'Quay', icon: 'fas fa-cube', color: '#40b4e5', prefix: 'quay.io' },
+  { registryId: 'k8s', name: 'Kubernetes', icon: 'fas fa-dharmachakra', color: '#326ce5', prefix: 'registry.k8s.io' },
+  { registryId: 'gcr', name: 'Google Container Registry', icon: 'fab fa-google', color: '#4285f4', prefix: 'gcr.io' },
+  { registryId: 'mcr', name: 'Microsoft Container Registry', icon: 'fab fa-microsoft', color: '#0078d4', prefix: 'mcr.microsoft.com' },
+  { registryId: 'elastic', name: 'Elastic', icon: 'fas fa-bolt', color: '#fec514', prefix: 'docker.elastic.co' },
+  { registryId: 'nvcr', name: 'NVIDIA NGC', icon: 'fas fa-microchip', color: '#76b900', prefix: 'nvcr.io' }
 ]
 
 const containers = [
@@ -51,6 +57,7 @@ export function mockApiPlugin() {
         if (path.startsWith('/registry/tags/')) return json(res, { count: 3, results: ['latest', 'alpine', 'stable'].map(name => ({ name, size: 48700000, lastUpdated: '2026-12-02T08:20:00Z', images: [{ os: 'linux', architecture: 'amd64' }, { os: 'linux', architecture: 'arm64' }] })) })
         if (path === '/documentation/1') return json(res, { id: 1, title: '开始使用', content: '## 拉取镜像\n\n在「镜像加速」中填写 `nginx:alpine`，生成并复制拉取命令。\n\n```sh\ndocker pull hub.example.com/library/nginx:alpine\n```\n\n预览中的 example.com 是示例域名，请在部署时配置自己的代理地址。' })
         const routes = {
+          '/resources': resourceCatalog,
           '/check-session': { success: authenticated, requireChangePassword: false },
           '/config': { logo: '', siteName: 'Docker Proxy' },
           '/site': { githubUrl: 'https://github.com/TsinbeiLabs/Docker-Proxy' },

@@ -16,7 +16,9 @@
     </header>
 
     <main class="public-main">
-      <div class="page-heading"><h1>{{ t('md3.accelerator') }}</h1><p>{{ t('md3.acceleratorIntro') }}</p></div>
+      <div class="page-heading"><h1>{{ t('resources.title') }}</h1><p>{{ t('resources.subtitle') }}</p></div>
+      <nav class="category-nav" :aria-label="t('resources.title')"><button v-for="key in ['containers', 'packages', 'fonts', 'libraries', 'source', 'avatars']" :key="key" :class="{ active: section === key }" @click="section = key">{{ t('resources.categories.' + key) }}</button></nav>
+      <template v-if="section === 'containers'">
       <nav class="primary-tabs" :aria-label="t('md3.publicSite')">
         <button v-for="item in tabs" :key="item.id" :class="{ active: tab === item.id }" :aria-current="tab === item.id ? 'page' : undefined" @click="tab = item.id"><el-icon><component :is="item.icon" /></el-icon>{{ item.label }}</button>
       </nav>
@@ -43,7 +45,7 @@
           <div v-else class="command-empty"><div class="terminal-illustration" aria-hidden="true"><span>&gt;_</span><i></i><i></i><i></i></div><p>{{ t('md3.commandPlaceholder') }}</p></div>
         </div>
         <section class="registry-section"><div class="section-header"><h2>{{ t('md3.registryTitle') }}</h2><span class="registry-count">{{ registries.length }} Registry</span></div>
-          <div class="registry-grid"><div v-for="r in registries" :key="r.id" class="registry-tile"><span class="registry-symbol" :style="{ color: r.color }"><i :class="r.icon" aria-hidden="true"></i></span><div><strong>{{ r.name }}</strong><code>{{ r.proxyUrl || r.prefix }}</code></div><el-icon class="registry-enabled"><CircleCheck /></el-icon></div></div>
+          <div class="registry-grid"><div v-for="r in registries" :key="r.id" class="registry-tile"><span class="registry-symbol" :style="{ color: r.color || registryBrand(r.id).color }"><i :class="registryIcon(r)" aria-hidden="true"></i></span><div><strong>{{ r.name }}</strong><code>{{ r.proxyUrl || r.prefix }}</code></div><el-icon class="registry-enabled"><CircleCheck /></el-icon></div></div>
         </section>
       </section>
 
@@ -70,6 +72,8 @@
       </section>
 
       <section v-else class="docs-layout surface" v-loading="docsLoading"><aside><h2>{{ t('landing.docList') }}</h2><button v-for="d in docs" :key="d.id" :class="{ selected: currentDoc?.id === d.id }" @click="loadDoc(d)"><el-icon><Document /></el-icon>{{ d.title }}</button></aside><article v-if="currentDoc"><h1>{{ currentDoc.title }}</h1><div class="markdown-body" v-html="renderMd(currentDoc.content)"></div></article><div v-else class="search-empty">{{ docsError || t('landing.noDocs') }}</div></section>
+      </template>
+      <ResourceCatalog v-else :category="section" />
     </main>
     <footer class="public-footer"><span>Docker Proxy</span><a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub <el-icon><TopRight /></el-icon></a></footer>
     <button v-if="showBackTop" class="back-top icon-button" :aria-label="t('landing.backToTop')" @click="scrollToTop"><el-icon><Top /></el-icon></button>
@@ -86,6 +90,7 @@ import { getConfig, getEnabledRegistryConfigs, getMenuItems, getSiteInfo, getLan
 import { sanitizeHtml } from '../lib/safeHtml'
 import { useTheme } from '../composables/useTheme'
 import LangSwitch from '../components/LangSwitch.vue'
+import ResourceCatalog from './ResourceCatalog.vue'
 
 const { t } = useI18n()
 const { effective, setMode } = useTheme()
@@ -96,6 +101,7 @@ const githubUrl = ref('https://github.com/dqzboy/Docker-Proxy')
 const visible = ref(null)
 const menuItems = ref([])
 const registries = ref([])
+const section = ref('containers')
 const tabs = computed(() => [{ id: 'accelerate', icon: Position, label: t('landing.accelerate') }, { id: 'search', icon: Search, label: t('md3.imageSearch') }, { id: 'docs', icon: Document, label: t('md3.documentation') }])
 function savedTab() {
   try { const saved = localStorage.getItem('hubcmdui_landing_tab'); return ['accelerate', 'search', 'docs'].includes(saved) ? saved : 'accelerate' } catch { return 'accelerate' }
@@ -111,6 +117,18 @@ const quickCmds = computed(() => {
   return [{ os: 'Linux', text: selected.join('\n') }, { os: 'Windows', text: selected.join('\r\n') }, { os: 'Mac', text: selected.join('\n') }]
 })
 const upstreamHosts = { 'docker-hub': 'docker.io', ghcr: 'ghcr.io', gcr: 'gcr.io', quay: 'quay.io', k8s: 'registry.k8s.io', mcr: 'mcr.microsoft.com', elastic: 'docker.elastic.co', nvcr: 'nvcr.io' }
+const registryBrands = {
+  'docker-hub': { icon: 'fab fa-docker', color: '#2496ed' },
+  ghcr: { icon: 'fab fa-github', color: '#7c4dff' },
+  gcr: { icon: 'fab fa-google', color: '#4285f4' },
+  quay: { icon: 'fas fa-cube', color: '#40b4e5' },
+  k8s: { icon: 'fas fa-dharmachakra', color: '#326ce5' },
+  mcr: { icon: 'fab fa-microsoft', color: '#0078d4' },
+  elastic: { icon: 'fas fa-bolt', color: '#fec514' },
+  nvcr: { icon: 'fas fa-microchip', color: '#76b900' }
+}
+function registryBrand(id) { return registryBrands[String(id || '').toLowerCase()] || { icon: 'fas fa-cube', color: '#64748b' } }
+function registryIcon(registry) { return registry.icon || registryBrand(registry.id).icon }
 function detectImage(image) {
   const rules = [
     { id: 'docker-hub', re: /^([^/]+\.)?(docker\.io|library)\//i }, { id: 'ghcr', re: /^ghcr\.io\//i },
@@ -256,7 +274,7 @@ onMounted(async () => {
   const [visibility, config, registry, menu, site, documentation] = await Promise.allSettled([getLandingVisible(), getConfig(), getEnabledRegistryConfigs(), getMenuItems(), getSiteInfo(), getPublishedDocs()])
   visible.value = visibility.status === 'fulfilled' ? !!visibility.value?.visible : true
   if (config.status === 'fulfilled' && config.value?.logo) logo.value = config.value.logo
-  if (registry.status === 'fulfilled') registries.value = registry.value.filter(r => r.registryId).map(r => ({ ...r, id: r.registryId, proxyUrl: r.proxyUrl || '' }))
+  if (registry.status === 'fulfilled') registries.value = registry.value.filter(r => r.registryId).map(r => ({ ...r, id: r.registryId, proxyUrl: r.proxyUrl || '', icon: r.icon || registryBrand(r.registryId).icon, color: r.color || registryBrand(r.registryId).color }))
   if (menu.status === 'fulfilled') menuItems.value = menu.value
   if (site.status === 'fulfilled' && site.value?.githubUrl) githubUrl.value = site.value.githubUrl
   if (documentation.status === 'fulfilled') { docs.value = documentation.value; if (docs.value.length) await loadDoc(docs.value[0]) }
@@ -279,6 +297,9 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 .page-heading h1 { font-size: 44px; font-weight: 500; letter-spacing: -1.6px; margin: 0; line-height: 1.2; }
 .page-heading p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 14px 0 32px; }
 .primary-tabs { display: flex; gap: 8px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+.category-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+.category-nav button { border: 1px solid var(--border); border-radius: 999px; padding: 11px 22px; background: transparent; color: var(--fg-2); font-size: 13px; }
+.category-nav button.active { background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: transparent; font-weight: 600; }
 .primary-tabs button { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--muted); padding: 16px 24px; font-size: 14px; position: relative; }
 .primary-tabs button:hover { background: var(--bg-hover); border-radius: 12px 12px 0 0; }
 .primary-tabs button.active { color: var(--md-primary); font-weight: 600; }

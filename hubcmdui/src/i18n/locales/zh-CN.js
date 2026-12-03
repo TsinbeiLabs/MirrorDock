@@ -1,5 +1,13 @@
 // zh-CN
 export default {
+  resources: {
+    title: '开发资源加速', subtitle: '容器镜像、软件包、字体与前端依赖。',
+    categories: { containers: '容器镜像', packages: '软件包', fonts: '字体', libraries: '前端库', source: '源码与 API', avatars: '头像与图标' },
+    path: '资源路径', address: '代理地址', usage: '使用配置',
+    readOnly: '仅提供公开资源的读取与下载，不转发账号凭据或发布请求。',
+    npmNote: '这是 npm Registry。/npm/ 仍是 jsDelivr 包文件 CDN，二者不能互换。',
+    loadError: '资源目录加载失败'
+  },
   md3: {
     expandSidebar: '展开侧栏', collapseSidebar: '收起侧栏',
     overview: '系统概览', workspace: '工作台', service: '代理服务', manage: '管理',
@@ -64,6 +72,7 @@ export default {
     "pleaseFill": "请填写完整"
   },
   "nav": {
+    "resources": "资源路由",
     "dashboard": "系统看板",
     "basic": "基本配置",
     "runtimeSettings": "系统参数",
