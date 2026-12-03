@@ -45,7 +45,7 @@
           <div v-else class="command-empty"><div class="terminal-illustration" aria-hidden="true"><span>&gt;_</span><i></i><i></i><i></i></div><p>{{ t('md3.commandPlaceholder') }}</p></div>
         </div>
         <section class="registry-section"><div class="section-header"><h2>{{ t('md3.registryTitle') }}</h2><span class="registry-count">{{ registries.length }} Registry</span></div>
-          <div class="registry-grid"><div v-for="r in registries" :key="r.id" class="registry-tile"><span class="registry-symbol" :style="{ color: r.color || registryBrand(r.id).color }"><img v-if="isBrandRegistryIcon(r)" :src="registryIcon(r)" :alt="`${r.name} logo`" /><el-icon v-else><component :is="elementRegistryIcon(r)" /></el-icon></span><div><strong>{{ r.name }}</strong><code>{{ r.proxyUrl || r.prefix }}</code></div><el-icon class="registry-enabled"><CircleCheck /></el-icon></div></div>
+          <div class="registry-grid"><div v-for="r in registries" :key="r.id" class="registry-tile"><span class="registry-symbol" :style="{ color: r.color || registryBrand(r.id).color }"><img v-if="isBrandRegistryIcon(r)" :src="registryIcon(r)" :alt="`${r.name} logo`" /><i v-else-if="isFontAwesomeBrand(r)" :class="registryIcon(r)" aria-hidden="true"></i><el-icon v-else><Box /></el-icon></span><div><strong>{{ r.name }}</strong><code>{{ r.proxyUrl || r.prefix }}</code></div><el-icon class="registry-enabled"><CircleCheck /></el-icon></div></div>
         </section>
       </section>
 
@@ -133,7 +133,7 @@ function registryIcon(registry) {
   return icon.startsWith('fas ') || icon.startsWith('far ') ? registryBrand(registry.id).icon : icon
 }
 function isBrandRegistryIcon(registry) { return registryIcon(registry).startsWith('/') }
-function elementRegistryIcon() { return Box }
+function isFontAwesomeBrand(registry) { return registryIcon(registry).startsWith('fab ') }
 function detectImage(image) {
   const rules = [
     { id: 'docker-hub', re: /^([^/]+\.)?(docker\.io|library)\//i }, { id: 'ghcr', re: /^ghcr\.io\//i },
