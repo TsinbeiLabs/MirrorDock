@@ -242,7 +242,7 @@ const REGISTRY_CONFIGS = {
   },
   'quay': {
     name: 'Quay.io',
-     icon: 'el-box',
+     icon: '/images/registry/quay.svg',
     color: '#40B4E5',
     searchUrl: 'https://quay.io/api/v1/find/repositories',
     tagsUrl: 'https://quay.io/api/v1/repository/{namespace}/{repo}/tag/',
@@ -261,7 +261,7 @@ const REGISTRY_CONFIGS = {
   },
   'k8s': {
     name: 'Kubernetes Registry',
-     icon: 'el-connection',
+     icon: '/images/registry/kubernetes.svg',
     color: '#326CE5',
     // K8s 镜像现在在 registry.k8s.io
     catalogUrl: 'https://registry.k8s.io/v2/_catalog',
@@ -281,7 +281,7 @@ const REGISTRY_CONFIGS = {
   },
   'elastic': {
     name: 'Elastic Container Registry',
-     icon: 'el-lightning',
+     icon: '/images/registry/elastic.svg',
     color: '#FEC514',
     // Elastic 镜像托管在 docker.elastic.co
     catalogUrl: 'https://docker.elastic.co/v2/_catalog',
@@ -291,7 +291,7 @@ const REGISTRY_CONFIGS = {
   },
   'nvcr': {
     name: 'NVIDIA Container Registry',
-     icon: 'el-cpu',
+     icon: '/images/registry/nvidia.svg',
     color: '#76B900',
     catalogUrl: 'https://nvcr.io/v2/_catalog',
     tagsUrl: 'https://nvcr.io/v2/{namespace}/{repo}/tags/list',

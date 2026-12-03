@@ -45,7 +45,7 @@
           <div v-else class="command-empty"><div class="terminal-illustration" aria-hidden="true"><span>&gt;_</span><i></i><i></i><i></i></div><p>{{ t('md3.commandPlaceholder') }}</p></div>
         </div>
         <section class="registry-section"><div class="section-header"><h2>{{ t('md3.registryTitle') }}</h2><span class="registry-count">{{ registries.length }} Registry</span></div>
-          <div class="registry-grid"><div v-for="r in registries" :key="r.id" class="registry-tile"><span class="registry-symbol" :style="{ color: r.color || registryBrand(r.id).color }"><el-icon v-if="isElementRegistryIcon(r)"><component :is="elementRegistryIcon(r)" /></el-icon><i v-else :class="registryIcon(r)" aria-hidden="true"></i></span><div><strong>{{ r.name }}</strong><code>{{ r.proxyUrl || r.prefix }}</code></div><el-icon class="registry-enabled"><CircleCheck /></el-icon></div></div>
+          <div class="registry-grid"><div v-for="r in registries" :key="r.id" class="registry-tile"><span class="registry-symbol" :style="{ color: r.color || registryBrand(r.id).color }"><img v-if="isBrandRegistryIcon(r)" :src="registryIcon(r)" :alt="`${r.name} logo`" /><el-icon v-else><component :is="elementRegistryIcon(r)" /></el-icon></span><div><strong>{{ r.name }}</strong><code>{{ r.proxyUrl || r.prefix }}</code></div><el-icon class="registry-enabled"><CircleCheck /></el-icon></div></div>
         </section>
       </section>
 
@@ -84,7 +84,7 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Box, Search, Document, Position, Monitor, CopyDocument, ArrowRight, ArrowLeft, ArrowDown, Moon, Sunny, Setting, CircleCheck, Star, Download, TopRight, Top, Connection, Lightning, Cpu } from '@element-plus/icons-vue'
+import { Box, Search, Document, Position, Monitor, CopyDocument, ArrowRight, ArrowLeft, ArrowDown, Moon, Sunny, Setting, CircleCheck, Star, Download, TopRight, Top } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 import { getConfig, getEnabledRegistryConfigs, getMenuItems, getSiteInfo, getLandingVisible, searchAllRegistries, searchRegistry, getImageTags, getPublishedDocs, getPublicDoc } from '../services'
 import { sanitizeHtml } from '../lib/safeHtml'
@@ -121,20 +121,19 @@ const registryBrands = {
   'docker-hub': { icon: 'fab fa-docker', color: '#2496ed' },
   ghcr: { icon: 'fab fa-github', color: '#7c4dff' },
   gcr: { icon: 'fab fa-google', color: '#4285f4' },
-  quay: { icon: 'el-box', color: '#40b4e5' },
-  k8s: { icon: 'el-connection', color: '#326ce5' },
+  quay: { icon: '/images/registry/quay.svg', color: '#40b4e5' },
+  k8s: { icon: '/images/registry/kubernetes.svg', color: '#326ce5' },
   mcr: { icon: 'fab fa-microsoft', color: '#0078d4' },
-  elastic: { icon: 'el-lightning', color: '#fec514' },
-  nvcr: { icon: 'el-cpu', color: '#76b900' }
+  elastic: { icon: '/images/registry/elastic.svg', color: '#fec514' },
+  nvcr: { icon: '/images/registry/nvidia.svg', color: '#76b900' }
 }
-const elementRegistryIcons = { 'el-box': Box, 'el-connection': Connection, 'el-lightning': Lightning, 'el-cpu': Cpu }
 function registryBrand(id) { return registryBrands[String(id || '').toLowerCase()] || { icon: 'el-box', color: '#64748b' } }
 function registryIcon(registry) {
   const icon = registry.icon || registryBrand(registry.id).icon
   return icon.startsWith('fas ') || icon.startsWith('far ') ? registryBrand(registry.id).icon : icon
 }
-function isElementRegistryIcon(registry) { return Boolean(elementRegistryIcons[registryIcon(registry)]) }
-function elementRegistryIcon(registry) { return elementRegistryIcons[registryIcon(registry)] || Box }
+function isBrandRegistryIcon(registry) { return registryIcon(registry).startsWith('/') }
+function elementRegistryIcon() { return Box }
 function detectImage(image) {
   const rules = [
     { id: 'docker-hub', re: /^([^/]+\.)?(docker\.io|library)\//i }, { id: 'ghcr', re: /^ghcr\.io\//i },
@@ -364,7 +363,8 @@ details[open] summary .el-icon { transform: rotate(180deg); }
 .registry-count { color: var(--muted); font-size: 12px; }
 .registry-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .registry-tile { display: flex; align-items: center; gap: 12px; background: var(--bg-card); border-radius: 16px; padding: 20px 16px; min-width: 0; }
-.registry-symbol { font-size: 24px; width: 30px; text-align: center; }
+.registry-symbol { font-size: 24px; width: 30px; text-align: center; display: inline-grid; place-items: center; }
+.registry-symbol img { width: 24px; height: 24px; object-fit: contain; }
 .registry-tile > div { min-width: 0; flex: 1; }
 .registry-tile strong { font-size: 13px; font-weight: 500; display: block; }
 .registry-tile code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); margin-top: 5px; }
@@ -427,6 +427,7 @@ details[open] summary .el-icon { transform: rotate(180deg); }
   .command-empty { min-height: 220px; }
   .registry-tile { padding: 16px 12px; gap: 8px; }
   .registry-symbol { font-size: 20px; width: 24px; }
+  .registry-symbol img { width: 20px; height: 20px; }
   .registry-enabled { display: none; }
   .search-controls { flex-direction: column; }
   .search-controls > .el-select { width: 100%; }

@@ -370,7 +370,7 @@ class ConfigServiceDB {
       {
         registry_id: 'quay',
         name: 'Quay.io',
-         icon: 'el-box',
+         icon: '/images/registry/quay.svg',
         color: '#40B4E5',
         prefix: 'quay.io',
         description: 'Red Hat Quay 容器镜像仓库',
@@ -392,7 +392,7 @@ class ConfigServiceDB {
       {
         registry_id: 'k8s',
         name: 'Kubernetes Registry',
-         icon: 'el-connection',
+         icon: '/images/registry/kubernetes.svg',
         color: '#326CE5',
         prefix: 'registry.k8s.io',
         description: 'Kubernetes 官方镜像仓库',
@@ -414,7 +414,7 @@ class ConfigServiceDB {
       {
         registry_id: 'elastic',
         name: 'Elastic Container Registry',
-         icon: 'el-lightning',
+         icon: '/images/registry/elastic.svg',
         color: '#FEC514',
         prefix: 'docker.elastic.co',
         description: 'Elastic 官方镜像仓库',
@@ -425,7 +425,7 @@ class ConfigServiceDB {
       {
         registry_id: 'nvcr',
         name: 'NVIDIA Container Registry',
-         icon: 'el-cpu',
+         icon: '/images/registry/nvidia.svg',
         color: '#76B900',
         prefix: 'nvcr.io',
         description: 'NVIDIA GPU 容器镜像仓库',

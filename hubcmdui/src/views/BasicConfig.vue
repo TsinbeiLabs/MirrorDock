@@ -85,7 +85,8 @@
           <!-- 卡片头：图标 + 名称 + 状态 -->
           <div class="reg-head">
             <div class="reg-icon" :style="{ background: r.color || '#3b82f6' }">
-              <el-icon v-if="isElementIcon(r.iconClass)"><component :is="elementIcon(r.iconClass)" /></el-icon>
+              <img v-if="isBrandIcon(r.iconClass)" :src="r.iconClass" :alt="`${r.name} logo`" />
+              <el-icon v-else-if="isElementIcon(r.iconClass)"><component :is="elementIcon(r.iconClass)" /></el-icon>
               <i v-else-if="r.iconClass" :class="r.iconClass" />
               <el-icon v-else><Box /></el-icon>
             </div>
@@ -174,13 +175,14 @@ const loadingLogo = ref(false)
 const loadingLanding = ref(false)
 const savingId = ref(null)
 const elementIcons = { 'el-box': Box, 'el-connection': Connection, 'el-lightning': Lightning, 'el-cpu': Cpu }
-const registryIconDefaults = { quay: 'el-box', k8s: 'el-connection', elastic: 'el-lightning', nvcr: 'el-cpu' }
+const registryIconDefaults = { quay: '/images/registry/quay.svg', k8s: '/images/registry/kubernetes.svg', elastic: '/images/registry/elastic.svg', nvcr: '/images/registry/nvidia.svg' }
 function normalizedIcon(registry) {
   const icon = registry.iconClass || registry.icon || ''
   return icon.startsWith('fas ') || icon.startsWith('far ') ? (registryIconDefaults[registry.registryId] || 'el-box') : icon
 }
 function isElementIcon(icon) { return Boolean(elementIcons[icon]) }
 function elementIcon(icon) { return elementIcons[icon] || Box }
+function isBrandIcon(icon) { return typeof icon === 'string' && icon.startsWith('/') }
 
 // 前台落地页展示开关：默认开启；初次加载失败按"开启"展示开关，避免管理员误以为坏了。
 const landingVisible = ref(true)
@@ -367,6 +369,7 @@ onMounted(() => {
   display: flex; align-items: center; justify-content: center;
   color: #fff; font-size: 22px; flex-shrink: 0;
 }
+.reg-icon img { width: 28px; height: 28px; object-fit: contain; }
 .reg-meta { flex: 1; min-width: 0; }
 .reg-name {
   font-weight: 600; color: var(--fg); font-size: 14px; line-height: 1.2;
