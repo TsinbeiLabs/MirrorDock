@@ -47,7 +47,6 @@ async function ensureDirectoriesExist() {
     checkedDirs.add(dir);
   }
 
-  // 文档索引已迁移至 SQLite（documents 表），不再维护 web/data/documentation/index.json
 }
 
 // 如果直接运行此脚本

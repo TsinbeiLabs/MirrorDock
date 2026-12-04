@@ -171,20 +171,6 @@ export const searchDockerHub = (term, page = 1, limit = 25) =>
 export const getDockerHubTags = (owner, repo, page = 1, limit = 25) =>
   api.get(`/dockerhub/tags/${owner}/${repo}`, { params: { page, limit } }).then(r => r.data)
 
-// ============ 文档（公开） ============
-export const getPublishedDocs = () => api.get('/documentation/published').then(r => r.data)
-export const getPublicDoc = (id) => api.get(`/documentation/${id}`).then(r => r.data)
-
-// ============ 文档（后台管理） ============
-export const listDocuments = () => api.get('/documentation/documents').then(r => r.data)
-export const getDocument = (id) => api.get(`/documentation/documents/${id}`).then(r => r.data)
-export const createDocument = (doc) => api.post('/documentation/documents', doc).then(r => r.data)
-export const saveDocument = (id, doc) =>
-  api.put(`/documentation/documents/${id}`, doc).then(r => r.data)
-export const deleteDocument = (id) => api.delete(`/documentation/documents/${id}`).then(r => r.data)
-export const togglePublish = (id) =>
-  api.put(`/documentation/toggle-publish/${id}`).then(r => r.data)
-
 // ============ Go 代理 ============
 export const getGoConfig = () => api.get('/goProxy/config').then(r => r.data)
 export const saveGoConfig = (cfg) => api.put('/goProxy/config', cfg).then(r => r.data)

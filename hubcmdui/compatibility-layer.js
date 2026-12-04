@@ -180,18 +180,6 @@ module.exports = function(app) {
     }
   });
   
-  // 文档接口
-  app.get('/api/documentation', async (req, res) => {
-    try {
-      const docService = require('./services/documentationServiceDB');
-      const documents = await docService.getPublishedDocuments();
-      res.json(documents);
-    } catch (error) {
-      logger.error('获取已发布文档失败:', error);
-      res.status(500).json({ error: '获取文档失败', details: error.message });
-    }
-  });
-  
   // 监控配置接口（统一走 SQLite，与 monitoringService 同源）
   app.get('/api/monitoring-config', requireLogin, async (req, res) => {
     try {
@@ -256,39 +244,6 @@ module.exports = function(app) {
     } catch (err) {
       logger.error('保存监控配置失败:', err);
       res.status(500).json({ error: '保存监控配置失败' });
-    }
-  });
-  
-  // 获取单个文档接口
-  app.get('/api/documentation/:id', async (req, res) => {
-    try {
-      const docService = require('./services/documentationServiceDB');
-      const document = await docService.getDocument(req.params.id);
-      
-      // 如果文档不是发布状态，只有已登录用户才能访问
-      if (!document.published && !req.session.user) {
-        return res.status(403).json({ error: '没有权限访问该文档' });
-      }
-      
-      res.json(document);
-    } catch (error) {
-      logger.error(`获取文档 ID:${req.params.id} 失败:`, error);
-      if (error.code === 'ENOENT') {
-        return res.status(404).json({ error: '文档不存在' });
-      }
-      res.status(500).json({ error: '获取文档失败', details: error.message });
-    }
-  });
-  
-  // 文档列表接口
-  app.get('/api/documentation-list', requireLogin, async (req, res) => {
-    try {
-      const docService = require('./services/documentationServiceDB');
-      const documents = await docService.getDocumentationList();
-      res.json(documents);
-    } catch (error) {
-      logger.error('获取文档列表失败:', error);
-      res.status(500).json({ error: '获取文档列表失败', details: error.message });
     }
   });
   
@@ -646,118 +601,6 @@ module.exports = function(app) {
         error: '保存配置失败',
         details: err.message 
       });
-    }
-  });
-  
-  // 文档管理API - 获取文档列表
-  app.get('/api/documents', requireLogin, async (req, res) => {
-    try {
-      logger.info('兼容层处理获取文档列表请求');
-      const docService = require('./services/documentationServiceDB');
-      const documents = await docService.getDocumentationList();
-      res.json(documents);
-    } catch (err) {
-      logger.error('获取文档列表失败:', err);
-      res.status(500).json({ error: '获取文档列表失败', details: err.message });
-    }
-  });
-  
-  // 文档管理API - 获取单个文档
-  app.get('/api/documents/:id', async (req, res) => {
-    try {
-      logger.info(`兼容层处理获取文档请求: ${req.params.id}`);
-      const docService = require('./services/documentationServiceDB');
-      const document = await docService.getDocument(req.params.id);
-      
-      // 如果文档不是发布状态，只有已登录用户才能访问
-      if (!document.published && !req.session.user) {
-        return res.status(403).json({ error: '没有权限访问该文档' });
-      }
-      
-      res.json(document);
-    } catch (err) {
-      logger.error(`获取文档 ID:${req.params.id} 失败:`, err);
-      if (err.code === 'ENOENT') {
-        return res.status(404).json({ error: '文档不存在' });
-      }
-      res.status(500).json({ error: '获取文档失败', details: err.message });
-    }
-  });
-  
-  // 文档管理API - 保存或更新文档
-  app.put('/api/documents/:id', requireLogin, async (req, res) => {
-    try {
-      logger.info(`兼容层处理更新文档请求: ${req.params.id}`);
-      const { title, content, published } = req.body;
-      const docService = require('./services/documentationServiceDB');
-      
-      // 检查必需参数
-      if (!title) {
-        return res.status(400).json({ error: '文档标题不能为空' });
-      }
-      
-      const docId = req.params.id;
-      await docService.saveDocument(docId, title, content || '', published);
-      
-      res.json({ success: true, id: docId, message: '文档已保存' });
-    } catch (err) {
-      logger.error(`更新文档 ID:${req.params.id} 失败:`, err);
-      res.status(500).json({ error: '保存文档失败', details: err.message });
-    }
-  });
-  
-  // 文档管理API - 创建新文档
-  app.post('/api/documents', requireLogin, async (req, res) => {
-    try {
-      logger.info('兼容层处理创建文档请求');
-      const { title, content, published } = req.body;
-      const docService = require('./services/documentationServiceDB');
-      
-      // 检查必需参数
-      if (!title) {
-        return res.status(400).json({ error: '文档标题不能为空' });
-      }
-      
-      // 创建新文档ID (使用时间戳)
-      const docId = Date.now().toString();
-      await docService.saveDocument(docId, title, content || '', published);
-      
-      res.status(201).json({ success: true, id: docId, message: '文档已创建' });
-    } catch (err) {
-      logger.error('创建文档失败:', err);
-      res.status(500).json({ error: '创建文档失败', details: err.message });
-    }
-  });
-  
-  // 文档管理API - 删除文档
-  app.delete('/api/documents/:id', requireLogin, async (req, res) => {
-    try {
-      logger.info(`兼容层处理删除文档请求: ${req.params.id}`);
-      const docService = require('./services/documentationServiceDB');
-      
-      await docService.deleteDocument(req.params.id);
-      res.json({ success: true, message: '文档已删除' });
-    } catch (err) {
-      logger.error(`删除文档 ID:${req.params.id} 失败:`, err);
-      res.status(500).json({ error: '删除文档失败', details: err.message });
-    }
-  });
-  
-  // 文档管理API - 切换文档发布状态
-  app.put('/api/documentation/toggle-publish/:id', requireLogin, async (req, res) => {
-    try {
-      logger.info(`兼容层处理切换文档发布状态请求: ${req.params.id}`);
-      const docService = require('./services/documentationServiceDB');
-      
-      const result = await docService.toggleDocumentPublish(req.params.id);
-      res.json({ 
-        success: true, 
-        published: result.published,
-        message: `文档已${result.published ? '发布' : '取消发布'}`
-      });
-    } catch (err) {
-      logger.error(`切换文档 ID:${req.params.id} 发布状态失败:`, err);
-      res.status(500).json({ error: '切换文档发布状态失败', details: err.message });
     }
   });
   

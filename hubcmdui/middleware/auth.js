@@ -45,8 +45,7 @@ function requireLogin(req, res, next) {
     // 注意：/api/monitoring-config 与 /api/toggle-monitoring 已移出白名单——
     // 前者会下发 webhookUrl / telegramToken，后者可开关告警，匿名访问属于越权
     // （与 issue #109 同类）；二者仅由后台监控页使用，登录后可正常调用。
-    if (        url.startsWith('/api/documentation') ||
-        url.startsWith('/api/system-resources') ||
+    if (        url.startsWith('/api/system-resources') ||
         url.startsWith('/api/metrics/history') ||
         url.includes('/docker/status')) {
         return next(); // 这些API路径不需要登录

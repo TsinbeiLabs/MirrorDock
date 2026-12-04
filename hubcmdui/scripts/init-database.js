@@ -33,9 +33,6 @@ async function initializeDatabase() {
     // 创建默认管理员用户（如果不存在）
     await database.createDefaultAdmin();
 
-    // 创建默认文档
-    await database.createDefaultDocuments();
-
     // 初始化默认配置
     await configServiceDB.initializeDefaultConfig();
 
@@ -53,12 +50,10 @@ async function initializeDatabase() {
     // 显示数据库信息
     const userCount = await database.get('SELECT COUNT(*) as count FROM users');
     const configCount = await database.get('SELECT COUNT(*) as count FROM configs');
-    const docCount = await database.get('SELECT COUNT(*) as count FROM documents');
     
     logger.info(`数据库统计:`);
     logger.info(`  用户数量: ${userCount.count}`);
     logger.info(`  配置项数量: ${configCount.count}`);
-    logger.info(`  文档数量: ${docCount.count}`);
 
   } catch (error) {
     logger.error('数据库初始化失败:', error);

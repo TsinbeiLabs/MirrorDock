@@ -1,10 +1,10 @@
 /**
  * 极简 HTML sanitizer（浏览器侧）。
  *
- * 背景：Landing.vue 会对外部仓库抓取的"镜像描述"和后端"文档 markdown"
- * 的渲染结果使用 v-html，而项目又尚未引入 DOMPurify 依赖。
+ * 背景：Landing.vue 会对外部仓库抓取的"镜像描述"的渲染结果使用 v-html，
+ * 而项目又尚未引入 DOMPurify 依赖。
  * 仓库本身提供的镜像描述、markded 解析出的 HTML 都是可控但不完全可信
- * （镜像描述可能来自 Docker Hub 第三方账户，文档来自后端管理员编辑），
+ * 镜像描述可能来自 Docker Hub 第三方账户，
  * 直接 v-html 等于把 XSS 暴露给上游供应链。
  *
  * 本模块不依赖任何第三方包，使用浏览器内置的 DOMParser + TreeWalker 完成

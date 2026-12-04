@@ -73,7 +73,7 @@ const groups = [
     { name: 'cache', icon: Files }, { name: 'ipaccess', icon: Lock }, { name: 'monitoring', icon: Monitor }
   ] },
   { label: 'manage', items: [
-    { name: 'documents', icon: Document }, { name: 'menu', icon: Operation },
+    { name: 'menu', icon: Operation },
     { name: 'runtimeSettings', icon: Tools }, { name: 'user', icon: User }
   ] }
 ]

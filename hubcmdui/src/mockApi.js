@@ -55,7 +55,6 @@ export function mockApiPlugin() {
           return json(res, path === '/registry/search-all' ? { registries: [result], perRegistryLimit: 20 } : result)
         }
         if (path.startsWith('/registry/tags/')) return json(res, { count: 3, results: ['latest', 'alpine', 'stable'].map(name => ({ name, size: 48700000, lastUpdated: '2026-12-02T08:20:00Z', images: [{ os: 'linux', architecture: 'amd64' }, { os: 'linux', architecture: 'arm64' }] })) })
-        if (path === '/documentation/1') return json(res, { id: 1, title: '开始使用', content: '## 拉取镜像\n\n在「镜像加速」中填写 `nginx:alpine`，生成并复制拉取命令。\n\n```sh\ndocker pull hub.example.com/library/nginx:alpine\n```\n\n预览中的 example.com 是示例域名，请在部署时配置自己的代理地址。' })
         const routes = {
           '/resources': resourceCatalog,
           '/check-session': { success: authenticated, requireChangePassword: false },
@@ -67,17 +66,13 @@ export function mockApiPlugin() {
           '/monitoring-config': monitoring,
           '/stopped-containers': containers.filter(c => c.state === 'exited'),
           '/ipAccess': { mode: 'off', whitelist: [], blacklist: [] },
-          '/cache': { config: { enabled: true, backend: 'disk', dir: '/app/cache', max_size_gb: 50, blob_ttl: 0, manifest_ttl: 300, tags_ttl: 300 }, stats: { enabled: true, hits: 8420, misses: 430, hitRate: 95.1, entries: 182, sizeBytes: 18 * 1024 ** 3, bytesServed: 42 * 1024 ** 3 } },
-          '/documentation/documents': [{ id: 1, title: '开始使用', published: true, content: '## 拉取镜像\n\n在镜像加速页填写镜像地址，生成对应的拉取命令。' }],
-          '/captcha': { captcha: 'MD3', captchaId: 'preview' },
+          '/cache': { config: { enabled: true, backend: 'disk', dir: '/app/cache', max_size_gb: 50, blob_ttl: 0, manifest_ttl: 300, tags_ttl: 300 }, stats: { enabled: true, hits: 8420, misses: 430, hitRate: 95.1, entries: 182, sizeBytes: 18 * 1024 ** 3, bytesServed: 42 * 1024 ** 3 } },          '/captcha': { captcha: 'MD3', captchaId: 'preview' },
           '/menu/items': [{ text: 'GitHub', link: 'https://github.com/TsinbeiLabs/MirrorDock', icon: 'github', newTab: true }],
           '/config/registry-configs/enabled': registries.map(r => ({ ...r, proxyUrl: `${r.registryId}.example.com`, enabled: true })),
           '/config/registry-configs': registries.map(r => ({ ...r, proxyUrl: `${r.registryId}.example.com`, enabled: true })),
           '/goProxy/config': goConfig,
           '/network-traffic': { current: { rxSec: 2516582, txSec: 655360, rxBytes: 782 * 1024 ** 3, txBytes: 124 * 1024 ** 3, activeInterfaces: ['eth0'] }, history: { window: { rxTotal: 34 * 1024 ** 3, txTotal: 12 * 1024 ** 3 }, points: points.map(p => ({ ts: p.ts, rxRate: p.netRx, txRate: p.netTx })) } },
-          '/registry/list': registries,
-          '/documentation/published': [{ id: 1, title: '开始使用', content: '# 开始使用\n\n把镜像地址填入加速器，就能生成对应的 Docker 配置。' }],
-          '/metrics/history': { points },
+          '/registry/list': registries,          '/metrics/history': { points },
           '/system-resources': {
             cpu: { usage: 22, cores: 8, loadAvg: [1.76, 1.42, 1.31], temp: 48 },
             memory: { usedPercentage: 44, used: 18 * 1024 ** 3, total: 40 * 1024 ** 3, available: 22 * 1024 ** 3 },

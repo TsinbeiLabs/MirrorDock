@@ -35,7 +35,6 @@ export const MENU_ICON_LIST = [
   { key: 'github', label: 'GitHub' },
   { key: 'link', label: '链接' },
   { key: 'home', label: '首页' },
-  { key: 'book', label: '文档' },
   { key: 'book-open', label: '介绍' },
   { key: 'bullhorn', label: '推广' },
   { key: 'star', label: '收藏' },

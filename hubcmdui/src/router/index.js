@@ -8,7 +8,7 @@ import i18n from '../i18n'
 import { useAuth } from '../composables/useAuth'
 
 const routes = [
-  // 公开落地页（镜像搜索 / 文档教程）
+  // 公开落地页
   { path: '/', name: 'landing', component: Landing },
 
   // 登录页（兼容旧链接 /admin/login）；已登录用户进入会自动跳转到 /admin
@@ -35,7 +35,6 @@ const routes = [
       { path: 'resources', name: 'resources', component: () => import('../views/ResourceCatalog.vue') },
       { path: 'cache', name: 'cache', component: () => import('../views/CacheManagement.vue') },
       { path: 'ipaccess', name: 'ipaccess', component: () => import('../views/IpAccess.vue') },
-      { path: 'documents', name: 'documents', component: () => import('../views/Documents.vue') },
       { path: 'menu', name: 'menu', component: () => import('../views/Menu.vue') },
       { path: 'network', name: 'network', component: () => import('../views/NetworkTest.vue') },
       { path: 'traffic', name: 'traffic', component: () => import('../views/NetworkTraffic.vue') },

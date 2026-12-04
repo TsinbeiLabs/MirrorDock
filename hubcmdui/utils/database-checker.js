@@ -38,7 +38,7 @@ async function isDatabaseReady() {
       }
 
       // 检查必要的表是否存在
-      const requiredTables = ['users', 'configs', 'documents'];
+      const requiredTables = ['users', 'configs'];
       let checkedTables = 0;
       let allTablesReady = true;
       let tablesWithData = 0;
@@ -104,7 +104,7 @@ async function getDatabaseStats() {
 
       const stats = {};
       let completedQueries = 0;
-      const tables = ['users', 'configs', 'documents'];
+      const tables = ['users', 'configs'];
 
       tables.forEach(table => {
         db.get(`SELECT COUNT(*) as count FROM ${table}`, (err, row) => {

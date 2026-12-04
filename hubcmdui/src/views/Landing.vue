@@ -71,7 +71,6 @@
         </div>
       </section>
 
-      <section v-else class="docs-layout surface" v-loading="docsLoading"><aside><h2>{{ t('landing.docList') }}</h2><button v-for="d in docs" :key="d.id" :class="{ selected: currentDoc?.id === d.id }" @click="loadDoc(d)"><el-icon><Document /></el-icon>{{ d.title }}</button></aside><article v-if="currentDoc"><h1>{{ currentDoc.title }}</h1><div class="markdown-body" v-html="renderMd(currentDoc.content)"></div></article><div v-else class="search-empty">{{ docsError || t('landing.noDocs') }}</div></section>
       </template>
       <ResourceCatalog v-else :category="section" />
     </main>
@@ -84,9 +83,9 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Box, Search, Document, Position, Monitor, CopyDocument, ArrowRight, ArrowLeft, ArrowDown, Moon, Sunny, Setting, CircleCheck, Star, Download, TopRight, Top } from '@element-plus/icons-vue'
+import { Box, Search, Position, Monitor, CopyDocument, ArrowRight, ArrowLeft, ArrowDown, Moon, Sunny, Setting, CircleCheck, Star, Download, TopRight, Top } from '@element-plus/icons-vue'
 import { marked } from 'marked'
-import { getConfig, getEnabledRegistryConfigs, getMenuItems, getSiteInfo, getLandingVisible, searchAllRegistries, searchRegistry, getImageTags, getPublishedDocs, getPublicDoc } from '../services'
+import { getConfig, getEnabledRegistryConfigs, getMenuItems, getSiteInfo, getLandingVisible, searchAllRegistries, searchRegistry, getImageTags } from '../services'
 import { sanitizeHtml } from '../lib/safeHtml'
 import { useTheme } from '../composables/useTheme'
 import LangSwitch from '../components/LangSwitch.vue'
@@ -103,9 +102,9 @@ const visible = ref(null)
 const menuItems = ref([])
 const registries = ref([])
 const section = ref('containers')
-const tabs = computed(() => [{ id: 'accelerate', icon: Position, label: t('landing.accelerate') }, { id: 'search', icon: Search, label: t('md3.imageSearch') }, { id: 'docs', icon: Document, label: t('md3.documentation') }])
+const tabs = computed(() => [{ id: 'accelerate', icon: Position, label: t('landing.accelerate') }, { id: 'search', icon: Search, label: t('md3.imageSearch') }])
 function savedTab() {
-  try { const saved = localStorage.getItem('hubcmdui_landing_tab'); return ['accelerate', 'search', 'docs'].includes(saved) ? saved : 'accelerate' } catch { return 'accelerate' }
+  try { const saved = localStorage.getItem('hubcmdui_landing_tab'); return ['accelerate', 'search'].includes(saved) ? saved : 'accelerate' } catch { return 'accelerate' }
 }
 const tab = ref(savedTab())
 watch(tab, value => { try { localStorage.setItem('hubcmdui_landing_tab', value) } catch { /* Private browsing can disable storage. */ } })
@@ -265,19 +264,12 @@ function useTag(tag) { useImage({ registryId: tagView.value.registryId, fullName
 function fmtCount(number) { return new Intl.NumberFormat(undefined, { notation: 'compact' }).format(number || 0) }
 function formatBytes(bytes) { if (!Number.isFinite(bytes) || bytes < 0) return '—'; const units = ['B', 'KB', 'MB', 'GB', 'TB']; const unit = Math.min(4, Math.max(0, Math.floor(Math.log2(bytes || 1) / 10))); return `${(bytes / 1024 ** unit).toFixed(1)} ${units[unit]}` }
 function renderDescription(text) { return sanitizeHtml(marked.parseInline(text || '')) }
-function renderMd(text) { return sanitizeHtml(marked.parse(text || '', { breaks: true, gfm: true })) }
-const docs = ref([])
-const docsLoading = ref(false)
-const docsError = ref('')
-const currentDoc = ref(null)
-async function loadDoc(doc) { try { currentDoc.value = await getPublicDoc(doc.id) } catch (error) { ElMessage.error(t('landing.docReadFailedReason', { reason: error.message })) } }
 const showBackTop = ref(false)
 function onScroll() { showBackTop.value = window.scrollY > 400 }
 function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 onMounted(async () => {
   window.addEventListener('scroll', onScroll, { passive: true })
-  docsLoading.value = true
-  const [visibility, config, registry, menu, site, documentation] = await Promise.allSettled([getLandingVisible(), getConfig(), getEnabledRegistryConfigs(), getMenuItems(), getSiteInfo(), getPublishedDocs()])
+  const [visibility, config, registry, menu, site] = await Promise.allSettled([getLandingVisible(), getConfig(), getEnabledRegistryConfigs(), getMenuItems(), getSiteInfo()])
   visible.value = visibility.status === 'fulfilled' ? !!visibility.value?.visible : true
   if (config.status === 'fulfilled' && config.value?.logo) logo.value = config.value.logo
   if (registry.status === 'fulfilled') registries.value = registry.value.filter(r => r.registryId).map(r => ({ ...r, id: r.registryId, proxyUrl: r.proxyUrl || '', icon: r.icon || registryBrand(r.registryId).icon, color: r.color || registryBrand(r.registryId).color }))
@@ -286,9 +278,6 @@ onMounted(async () => {
     if (site.value?.githubUrl) githubUrl.value = site.value.githubUrl
     Object.assign(icpConfig, site.value?.icpConfig || {})
   }
-  if (documentation.status === 'fulfilled') { docs.value = documentation.value; if (docs.value.length) await loadDoc(docs.value[0]) }
-  else docsError.value = t('landing.docLoadFailedReason', { reason: documentation.reason.message })
-  docsLoading.value = false
 })
 onUnmounted(() => window.removeEventListener('scroll', onScroll))
 </script>

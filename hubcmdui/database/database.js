@@ -88,17 +88,6 @@ class Database {
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )`,
 
-      // 文档表
-      `CREATE TABLE IF NOT EXISTS documents (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        doc_id TEXT UNIQUE NOT NULL,
-        title TEXT NOT NULL,
-        content TEXT NOT NULL,
-        published BOOLEAN DEFAULT 0,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )`,
-
       // 系统日志表
       `CREATE TABLE IF NOT EXISTS system_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -258,110 +247,6 @@ class Database {
       }
     } catch (error) {
       logger.error('创建默认管理员用户失败:', error);
-    }
-  }
-
-  /**
-   * 创建默认文档
-   */
-  async createDefaultDocuments() {
-    try {
-      const docCount = await this.get('SELECT COUNT(*) as count FROM documents');
-      
-      if (docCount.count === 0) {
-        const defaultDocs = [
-          {
-            doc_id: 'welcome',
-            title: '欢迎使用 MirrorDock 多源资源镜像服务',
-            content: `## 系统介绍
-
-          MirrorDock 是一套**多源资源镜像与代理管理服务**，支持 Docker Hub、GHCR、Quay、Kubernetes、MCR、Elastic、NVIDIA NGC 等主流上游镜像仓库，并通过 Web 管理后台集中管理代理配置，帮助您加速镜像与开发资源的下载。
-
-## 核心特性
-
-- 🚀 **零磁盘缓存 · 流式转发**：单进程按 Host 自动路由到各大公共仓库，服务端完成 Token 鉴权并流式转发，不落盘、不占用本地存储
-- 🐳 **多 Registry 支持**：内置 Docker Hub、GHCR、Quay、K8s、MCR、Elastic、NVCR 等代理，一键启停
-- 🔧 **一键部署**：自动检查并安装 Docker / Compose 依赖，支持镜像版直拉或源码构建两种方式
-- 🔐 **账号认证**：可配置上游账号密码，由代理服务端换取 Bearer Token，拉取 Docker Hub 私有镜像并缓解官方限流
-- 🖥️ **HubCMD-UI 管理面板**：网页端直接增删改代理、设置服务器参数并热重载；含镜像搜索、文档教程、容器管理、监控告警
-- 🌐 **可选反代**：自动部署 Nginx 或 Caddy 反代并渲染配置（HTTPS、Host 改写）
-- 📦 **跨平台 & 运维**：支持 linux/amd64、linux/arm64；提供服务启动 / 停止 / 重启 / 日志 / 更新 / 卸载全生命周期管理
-
-## 支持的上游镜像仓库
-
-| Registry | 说明 |
-| --- | --- |
-| Docker Hub | Docker 官方镜像仓库 |
-| GHCR | GitHub Container Registry |
-| Quay | Red Hat Quay 公共仓库 |
-| K8s | Kubernetes 相关镜像 |
-| MCR | Microsoft Container Registry |
-| Elastic | Elastic 官方镜像 |
-| NVCR | NVIDIA Container Registry |
-
-## 快速开始
-
-1. 访问管理面板（默认 http://服务器IP:30080/admin）完成基础配置
-2. 配置 Docker 客户端使用本代理地址作为镜像加速源
-3. 开始享受加速的镜像下载体验
-
-## 更多信息
-
-          更多部署与配置说明，请查看项目文档或访问 GitHub 仓库：https://github.com/TsinbeiLabs/MirrorDock`,
-            published: 1
-          },
-          {
-            doc_id: 'docker-config',
-            title: 'Docker 客户端配置指南',
-            content: `## 配置说明
-
-使用本代理服务需要配置 Docker 客户端的镜像仓库地址。
-
-## Linux/macOS 配置
-
-编辑或创建 \`/etc/docker/daemon.json\` 文件：
-
-\`\`\`json
-{
-  "registry-mirrors": [
-    "http://your-proxy-domain.com"
-  ]
-}
-\`\`\`
-
-重启 Docker 服务：
-\`\`\`bash
-sudo systemctl restart docker
-\`\`\`
-
-## Windows 配置
-
-在 Docker Desktop 设置中：
-1. 打开 Settings -> Docker Engine
-2. 添加配置到 JSON 文件中
-3. 点击 "Apply & Restart"
-
-## 验证配置
-
-运行以下命令验证配置是否生效：
-\`\`\`bash
-docker info
-\`\`\`
-
-在输出中查看 "Registry Mirrors" 部分。`,
-            published: 1
-          }
-        ];
-
-        for (const doc of defaultDocs) {
-          await this.run(
-            'INSERT INTO documents (doc_id, title, content, published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
-            [doc.doc_id, doc.title, doc.content, doc.published, new Date().toISOString(), new Date().toISOString()]
-          );
-        }
-      }
-    } catch (error) {
-      logger.error('创建默认文档失败:', error);
     }
   }
 

@@ -79,7 +79,6 @@ async function initializeSystem() {
 async function createDirectories() {
   const dirs = [
     'data',          // 数据库文件目录
-    'documentation', // 文档目录（静态文件）
     'logs',          // 日志目录
     'temp'           // 临时文件目录
   ];
@@ -131,7 +130,6 @@ async function initializeSQLite() {
     
     // 初始化数据库（创建默认数据）
     await database.createDefaultAdmin();
-    await database.createDefaultDocuments();
     await database.createDefaultMenuItems();
     
     // 初始化默认配置
