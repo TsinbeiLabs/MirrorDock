@@ -4,8 +4,10 @@ export default {
     title: '开发资源加速', subtitle: '容器镜像、软件包、字体与前端依赖。',
     categories: { containers: '容器镜像', packages: '软件包', fonts: '字体', libraries: '前端库', source: '源码与 API', avatars: '头像与图标' },
     path: '资源路径', address: '代理地址', usage: '使用配置',
-    readOnly: '仅提供公开资源的读取与下载，不转发账号凭据或发布请求。',
-    npmNote: '这是 npm Registry。/npm/ 仍是 jsDelivr 包文件 CDN，二者不能互换。',
+    readOnly: '仅支持读取和下载。',
+    authRequired: '请在 Authorization 请求头中提供你的 GitHub Token。',
+    authOptional: '上游要求认证时，请在 Authorization 请求头中提供你的凭据。',
+    npmNote: '将配置写入 .npmrc。安装私有包时，取消 _authToken 行的注释并设置 NPM_TOKEN。/npm/ 是 jsDelivr 包文件 CDN。',
     loadError: '资源目录加载失败'
   },
   md3: {

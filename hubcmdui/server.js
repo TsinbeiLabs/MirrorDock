@@ -45,6 +45,12 @@ const server = http.createServer(app);
 app.set('trust proxy', 1);
 
 // 配置中间件
+app.use(securityHeaders);
+const { createResourceGateway } = require('./services/resourceGateway');
+const resourceGateway = createResourceGateway();
+app.use((req, res, next) => {
+  resourceGateway(req, res).then(handled => { if (!handled) next(); }).catch(next);
+});
 app.use(cors());
 app.use(express.json());
 // 托管 Vue 构建产物（npm run build 输出到 web/dist），用于生产环境提供新前端
@@ -86,7 +92,6 @@ app.use((req, res, next) => {
 // 自定义中间件
 app.use(sessionActivity);
 app.use(sanitizeRequestBody);
-app.use(securityHeaders);
 
 // 请求日志中间件
 app.use((req, res, next) => {
@@ -123,11 +128,6 @@ app.use((req, res, next) => {
 // 使用我们的路由注册函数加载所有路由
 logger.info('注册所有应用路由...');
 const registerRoutes = require('./routes');
-const { createResourceGateway } = require('./services/resourceGateway');
-const resourceGateway = createResourceGateway();
-app.use((req, res, next) => {
-  resourceGateway(req, res).then(handled => { if (!handled) next(); }).catch(next);
-});
 registerRoutes(app);
 
 // 提供兼容层以确保旧接口继续工作

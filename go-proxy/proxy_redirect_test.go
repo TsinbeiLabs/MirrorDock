@@ -53,3 +53,26 @@ func TestBearerChallengeAfterCrossHostRedirect(t *testing.T) {
 		t.Fatalf("token retry should target the challenged registry directly, alias received %d requests", aliasHits)
 	}
 }
+
+func TestCallerRegistryCredentialStopsAtRedirectOrigin(t *testing.T) {
+	var destinationAuthorization string
+	download := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		destinationAuthorization = r.Header.Get("Authorization")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer download.Close()
+	var registryAuthorization string
+	registry := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		registryAuthorization = r.Header.Get("Authorization")
+		http.Redirect(w, r, download.URL, http.StatusTemporaryRedirect)
+	}))
+	defer registry.Close()
+	proxy := NewProxy(&Config{Default: "registry", Registries: []RegistryConfig{{Name: "registry", Upstream: registry.URL}}})
+	req := httptest.NewRequest(http.MethodGet, "/v2/org/image/blobs/sha256:123", nil)
+	req.Header.Set("Authorization", "Bearer caller-token")
+	resp := httptest.NewRecorder()
+	proxy.ServeHTTP(resp, req)
+	if resp.Code != http.StatusNoContent || registryAuthorization != "Bearer caller-token" || destinationAuthorization != "" {
+		t.Fatalf("unexpected redirect result: status=%d registry credential=%q destination credential=%q", resp.Code, registryAuthorization, destinationAuthorization)
+	}
+}

@@ -4,8 +4,10 @@ export default {
     title: 'Developer resource proxy', subtitle: 'Container images, packages, fonts and frontend dependencies.',
     categories: { containers: 'Container images', packages: 'Packages', fonts: 'Fonts', libraries: 'Frontend libraries', source: 'Source and APIs', avatars: 'Avatars and icons' },
     path: 'Resource path', address: 'Proxy URL', usage: 'Client configuration',
-    readOnly: 'Read and download public resources only. Credentials and publishing requests are not forwarded.',
-    npmNote: 'This is the npm registry. /npm/ remains the jsDelivr file CDN; they are not interchangeable.',
+    readOnly: 'Read and download only.',
+    authRequired: 'Send your GitHub token in the Authorization header.',
+    authOptional: 'Send your credentials in the Authorization header when the upstream requires authentication.',
+    npmNote: 'Add this configuration to .npmrc. For private packages, uncomment the _authToken line and set NPM_TOKEN. /npm/ serves jsDelivr package files.',
     loadError: 'Could not load the resource catalog'
   },
   md3: {

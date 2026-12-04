@@ -17,7 +17,8 @@
       </el-form>
       <div class="resource-output"><div class="output-heading"><span>{{ t('resources.address') }}</span><el-button text size="small" :icon="CopyDocument" @click="copy(address)">{{ t('common.copy') }}</el-button></div><code>{{ address }}</code></div>
       <div class="resource-output"><div class="output-heading"><span>{{ t('resources.usage') }}</span><el-button text size="small" :icon="CopyDocument" @click="copy(usage)">{{ t('common.copy') }}</el-button></div><pre>{{ usage }}</pre></div>
-      <p class="resource-note">{{ selected.id === 'npm-registry' ? t('resources.npmNote') : t('resources.readOnly') }}</p>
+      <p class="resource-note">{{ t('resources.readOnly') }} {{ selected.id === 'npm-registry' ? t('resources.npmNote') : '' }}</p>
+      <p v-if="selected.id !== 'npm-registry' && (selected.authorization || children.some(child => child.authorization))" class="resource-note">{{ t(selected.authorization === 'required' ? 'resources.authRequired' : 'resources.authOptional') }}</p>
     </section>
   </div>
 </template>
@@ -50,10 +51,11 @@ const usage = computed(() => {
   if (!selected.value) return ''
   const base = origin + selected.value.prefix
   switch (selected.value.id) {
-    case 'npm-registry': return `npm config set registry ${base}`
+    case 'npm-registry': return `registry=${base}\n# ${base.replace(/^https?:/, '')}:_authToken=\${NPM_TOKEN}`
     case 'pypi': return `python -m pip install requests --index-url ${base}simple/`
     case 'go-modules': return `go env -w GOPROXY=${base},direct`
     case 'cargo-index': return `[source.crates-io]\nreplace-with = "resource-proxy"\n\n[source.resource-proxy]\nregistry = "sparse+${base}"`
+    case 'github-api': return `curl -fS -H "Authorization: Bearer $GITHUB_TOKEN" "${address.value}"`
     case 'maven': return `<mirror>\n  <id>resource-proxy</id>\n  <mirrorOf>central</mirrorOf>\n  <url>${base}</url>\n</mirror>`
     case 'google-fonts': return `<link rel="stylesheet" href="${address.value}">`
     case 'jsdelivr-npm': case 'jsdelivr-github': case 'cdnjs': case 'google-libraries': return `<script src="${address.value}"><` + '/script>'

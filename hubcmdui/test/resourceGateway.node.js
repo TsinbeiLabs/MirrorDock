@@ -35,6 +35,32 @@ test('npm metadata rewrites tarball links while retaining package integrity', as
   assert.deepEqual(await response.json(), { dist: { tarball: base + '/packages/npm/vue/-/vue-3.5.13.tgz', integrity: 'sha512-content' } });
 });
 
+test('npm authenticates package metadata and its rewritten download, while public metadata remains cacheable', async t => {
+  const requests = [];
+  const upstream = {
+    '/@org%2fprivate': Response.json({ dist: { tarball: 'https://registry.npmjs.org/@org/private/-/private-1.0.0.tgz' } }, { headers: { 'Content-Type': 'application/vnd.npm.install-v1+json', 'Cache-Control': 'public, max-age=300', Vary: 'Accept' } }),
+    '/@org/private/-/private-1.0.0.tgz': new Response('private tarball'),
+    '/vue': Response.json({}, { headers: { 'Cache-Control': 'public, max-age=300' } })
+  };
+  const base = await start(t, async (url, options) => {
+    requests.push([url.host, options.headers.get('authorization'), options.headers.get('cookie')]);
+    return upstream[url.pathname];
+  });
+  const headers = { Authorization: 'Bearer npm-test-token', Cookie: 'session=private' };
+  const metadata = await fetch(base + '/packages/npm/@org%2fprivate', { headers });
+  const download = await fetch((await metadata.json()).dist.tarball, { headers });
+  const publicMetadata = await fetch(base + '/packages/npm/vue');
+  assert.equal(await download.text(), 'private tarball');
+  assert.equal(metadata.headers.get('cache-control'), 'private, no-store');
+  assert.equal(publicMetadata.headers.get('cache-control'), 'public, max-age=300');
+  assert.match(publicMetadata.headers.get('vary'), /\bAuthorization\b/i);
+  assert.deepEqual(requests, [
+    ['registry.npmjs.org', 'Bearer npm-test-token', null],
+    ['registry.npmjs.org', 'Bearer npm-test-token', null],
+    ['registry.npmjs.org', null, null]
+  ]);
+});
+
 test('PyPI HTML wheel links stay local and the index is sandboxed', async t => {
   const base = await start(t, async () => new Response('<a href="https://files.pythonhosted.org/packages/wheel.whl#sha256=verified">wheel</a>', { headers: { 'Content-Type': 'text/html' } }));
   const response = await fetch(base + '/packages/pypi/simple/example/');
@@ -76,13 +102,38 @@ test('GitHub API forwards the client credential only to the GitHub route', async
   const base = await start(t, async (url, options) => {
     target = url.toString();
     authorization = options.headers.get('authorization');
-    return new Response('{}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+    return new Response('{}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60', 'X-RateLimit-Remaining': '4999' } });
   });
   const response = await fetch(base + '/github/api/repos/vuejs/core', { headers: { Authorization: 'Bearer client-token' } });
   assert.equal(response.status, 200);
   assert.equal(target, 'https://api.github.com/repos/vuejs/core');
   assert.equal(authorization, 'Bearer client-token');
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  assert.equal(response.headers.get('x-ratelimit-remaining'), '4999');
+});
+
+test('GitHub Raw and crates.io API forward their own credentials without reformatting them', async t => {
+  const requests = [];
+  const base = await start(t, async (url, options) => {
+    requests.push([url.host, options.headers.get('authorization')]);
+    return new Response('upstream response');
+  });
+  const raw = await fetch(base + '/github/raw/org/repo/main/file', { headers: { Authorization: 'token github-test-token' } });
+  const cargo = await fetch(base + '/packages/cargo/api/api/v1/me/tokens/123', { headers: { Authorization: 'cargo-test-token' } });
+  assert.equal(raw.status, 200);
+  assert.equal(cargo.status, 200);
+  assert.deepEqual(requests, [['raw.githubusercontent.com', 'token github-test-token'], ['crates.io', 'cargo-test-token']]);
+});
+
+test('a cross-upstream redirect cannot carry an npm token into another authenticated mirror', async t => {
+  const requests = [];
+  const base = await start(t, async (url, options) => {
+    requests.push([url.host, options.headers.get('authorization')]);
+    return new Response(null, { status: 302, headers: { Location: 'https://api.github.com/user' } });
+  });
+  const response = await fetch(base + '/packages/npm/redirect', { redirect: 'manual', headers: { Authorization: 'Bearer npm-test-token' } });
+  assert.equal(response.status, 502);
+  assert.deepEqual(requests, [['registry.npmjs.org', 'Bearer npm-test-token']]);
 });
 
 test('cdnjs /ajax/libs renders upstream directory JSON with MirrorDock styling', async t => {

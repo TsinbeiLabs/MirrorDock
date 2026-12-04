@@ -435,9 +435,9 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// API version check. We answer 200 directly so the docker client proceeds;
-	// actual pulls go through server-side token authentication below.
-	if r.URL.Path == "/v2/" || r.URL.Path == "/v2" {
+	// Anonymous version probes are local; credentialed probes go to the registry.
+	if (r.URL.Path == "/v2/" || r.URL.Path == "/v2") && r.Header.Get("Authorization") == "" {
+		w.Header().Add("Vary", "Authorization")
 		w.Header().Set("Docker-Distribution-Api-Version", "registry/2.0")
 		w.WriteHeader(http.StatusOK)
 		return
@@ -552,6 +552,11 @@ func (p *Proxy) resetStats() {
 
 func (p *Proxy) proxyRequest(w http.ResponseWriter, r *http.Request, reg *RegistryConfig) (written int64) {
 	client := p.getClient(reg)
+	callerAuthenticated := r.Header.Get("Authorization") != ""
+	w.Header().Add("Vary", "Authorization")
+	if callerAuthenticated {
+		w.Header().Set("Cache-Control", "private, no-store")
+	}
 
 	target, err := url.Parse(reg.Upstream)
 	if err != nil {
@@ -567,7 +572,7 @@ func (p *Proxy) proxyRequest(w http.ResponseWriter, r *http.Request, reg *Regist
 
 	// Only full GET responses have a body that can be cached. HEAD may read a
 	// populated entry, but a cache miss must never store its empty response.
-	if cacheable && (r.Method == http.MethodGet || r.Method == http.MethodHead) && r.Header.Get("Range") == "" {
+	if cacheable && !callerAuthenticated && (r.Method == http.MethodGet || r.Method == http.MethodHead) && r.Header.Get("Range") == "" {
 		if c, ok := p.activeCache(); ok {
 			if obj, hit := c.Open(cacheKey, p.manifestTTL()); hit {
 				p.recordCacheHit(obj.Size)
@@ -632,7 +637,7 @@ func (p *Proxy) getUpstreamResponse(client *http.Client, r *http.Request, reg *R
 	if err != nil {
 		return nil, err
 	}
-	if resp.StatusCode == http.StatusUnauthorized && reg.Auth.Type != AuthAnonymous {
+	if resp.StatusCode == http.StatusUnauthorized && r.Header.Get("Authorization") == "" && reg.Auth.Type != AuthAnonymous {
 		challenge := resp.Header.Get("WWW-Authenticate")
 		realm, service, challengedScope := parseBearerChallenge(challenge)
 		if realm != "" {
@@ -664,7 +669,12 @@ func (p *Proxy) getUpstreamResponse(client *http.Client, r *http.Request, reg *R
 // back to plain proxying.
 func (p *Proxy) streamResponse(w http.ResponseWriter, r *http.Request, resp *http.Response) (written int64) {
 	copyHeaders(w.Header(), resp.Header)
-	w.Header().Del("WWW-Authenticate")
+	if r.Header.Get("Authorization") != "" {
+		w.Header().Set("Cache-Control", "private, no-store")
+		w.Header().Del("Expires")
+	} else {
+		w.Header().Del("WWW-Authenticate")
+	}
 	w.Header().Set("Docker-Distribution-Api-Version", "registry/2.0")
 	w.WriteHeader(resp.StatusCode)
 	if r.Method == http.MethodHead {
@@ -836,9 +846,8 @@ func (p *Proxy) doUpstream(client *http.Client, r *http.Request, targetURL, toke
 		return nil, err
 	}
 	copyHeaders(req.Header, r.Header)
-	// We manage authentication ourselves; never forward the client's credentials.
-	req.Header.Del("Authorization")
 	removeHopByHop(req.Header)
+	req.Header.Del("Cookie")
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
@@ -857,7 +866,19 @@ func (p *Proxy) getClient(reg *RegistryConfig) *http.Client {
 	if reg.InsecureSkipVerify {
 		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
-	c := &http.Client{Transport: transport}
+	c := &http.Client{
+		Transport: transport,
+		CheckRedirect: func(next *http.Request, via []*http.Request) error {
+			if len(via) >= 10 {
+				return fmt.Errorf("stopped after 10 redirects")
+			}
+			previous := via[len(via)-1]
+			if next.URL.Scheme != previous.URL.Scheme || !strings.EqualFold(next.URL.Host, previous.URL.Host) || previous.Header.Get("Authorization") == "" {
+				next.Header.Del("Authorization")
+			}
+			return nil
+		},
+	}
 	p.clients[reg.Name] = c
 	return c
 }
@@ -1015,13 +1036,13 @@ var hopHeaders = []string{
 }
 
 func removeHopByHop(h http.Header) {
-	for _, k := range hopHeaders {
-		h.Del(k)
-	}
 	if c := h.Get("Connection"); c != "" {
 		for _, f := range strings.Split(c, ",") {
 			h.Del(strings.TrimSpace(f))
 		}
+	}
+	for _, k := range hopHeaders {
+		h.Del(k)
 	}
 }
 

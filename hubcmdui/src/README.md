@@ -41,4 +41,12 @@ npm run dev:mock
 
 `/gh/` 与 `/npm/` 保留旧兼容路径。资源元数据中的下载地址会改写到同一分类的本地入口，二进制文件保留 Range 与缓存相关响应头。Docker Registry 客户端继续使用独立 Host 的 `/v2/` 协议入口。
 
-GitHub API 镜像 `/github/api/` 要求调用方在请求中提供 `Authorization`。网关只对这个明确目录透传调用方的凭据，不保存、不代持，也不会把凭据转发到其他资源上游。未提供凭据时接口返回 `401`。
+| 入口 | 调用方凭据 |
+| --- | --- |
+| `/github/api/` | 必须提供 `Authorization: Bearer <token>` 等 GitHub 支持的凭据。匿名请求返回 `401`。 |
+| `/github/raw/` | 可选的 GitHub `Authorization`。私有文件也可通过 GitHub API 的 Contents 接口读取。 |
+| `/packages/npm/` | 可选的 npm `Authorization`，适用于私有包的元数据和下载。在 `.npmrc` 中将 `_authToken` 绑定到镜像域名的 `/packages/npm/` 路径。 |
+| `/packages/cargo/api/` | 可选的 crates.io `Authorization`。直接使用 crates.io API Token 作为头值，具体权限由 crates.io 校验。 |
+| 独立 Registry Host 的 `/v2/` | 支持客户端显式提供上游接受的 `Authorization`。Bearer Registry 使用从原站取得的 Registry Token。匿名 `/v2/` 探活继续返回 `200`。 |
+
+凭据发往对应入口的固定上游。带凭据的响应使用 `Cache-Control: private, no-store`，Registry 请求也绕过镜像的共享文件缓存。其他开发资源入口提供匿名读取，覆盖公开的包索引、静态文件和 CDN。

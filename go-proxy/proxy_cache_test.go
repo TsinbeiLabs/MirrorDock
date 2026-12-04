@@ -79,6 +79,43 @@ func TestProxyBlobCaching(t *testing.T) {
 	}
 }
 
+func TestCallerRegistryCredentialBypassesSharedCache(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		w.Write([]byte(map[string]string{"Bearer caller-a": "private manifest", "": "public manifest"}[r.Header.Get("Authorization")]))
+	}))
+	defer upstream.Close()
+	cfg := &Config{
+		Default:    "test",
+		Cache:      CacheConfig{Enabled: true, Backend: "disk", Dir: tempCacheDir(t), ManifestTTL: 3600},
+		Registries: []RegistryConfig{{Name: "test", Hosts: []string{"cache.test"}, Upstream: upstream.URL}},
+	}
+	normalizeConfig(cfg)
+	proxy := NewProxy(cfg)
+	defer proxy.cache.stop()
+
+	pull := func(authorization string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, "/v2/lib/image/manifests/latest", nil)
+		req.Header.Set("Authorization", authorization)
+		resp := httptest.NewRecorder()
+		proxy.ServeHTTP(resp, req)
+		return resp
+	}
+	first := pull("Bearer caller-a")
+	public := pull("")
+	second := pull("Bearer caller-a")
+	assertRegistryResult(t, first, "private manifest", "private, no-store")
+	assertRegistryResult(t, public, "public manifest", "public, max-age=300")
+	assertRegistryResult(t, second, "private manifest", "private, no-store")
+}
+
+func assertRegistryResult(t *testing.T, response *httptest.ResponseRecorder, body, cacheControl string) {
+	t.Helper()
+	if response.Code != http.StatusOK || response.Body.String() != body || response.Header().Get("Cache-Control") != cacheControl {
+		t.Errorf("status=%d body=%q cache-control=%q, want 200 %q %q", response.Code, response.Body.String(), response.Header().Get("Cache-Control"), body, cacheControl)
+	}
+}
+
 func TestProxyHeadDoesNotPoisonCache(t *testing.T) {
 	const body = "nonempty-registry-blob"
 	var getHits, headHits int

@@ -4,6 +4,7 @@ const catalog = require('../lib/resourceCatalog.json');
 
 const requestHeaders = ['accept', 'accept-language', 'user-agent', 'range', 'if-range', 'if-none-match', 'if-modified-since'];
 const responseHeaders = ['content-type', 'cache-control', 'expires', 'last-modified', 'etag', 'content-range', 'accept-ranges', 'vary', 'content-disposition'];
+const authResponseHeaders = ['WWW-Authenticate', 'Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset', 'X-RateLimit-Used', 'X-RateLimit-Resource'];
 const maxMetadataBytes = 32 * 1024 * 1024;
 const routes = [...catalog].sort((a, b) => b.prefix.length - a.prefix.length);
 
@@ -49,13 +50,14 @@ function directoryPage({ origin, pathname, items, sortColumn, sortOrder }) {
 </style></head><body><main class="shell"><nav class="topbar"><a class="brand" href="${escapeHtml(origin)}/"><span class="brand-mark">M</span><span>MirrorDock</span></a><a href="${escapeHtml(origin)}/resources">Resource mirror</a></nav><section class="hero"><div class="eyebrow">CDNJS LIBRARY MIRROR</div><h1>Public file directory</h1><p>Browse cached frontend libraries through MirrorDock.</p></section><nav class="crumbs"><a href="/ajax/libs/">/ajax/libs/</a><span>${escapeHtml(pathname.slice('/ajax/libs/'.length))}</span></nav><section class="panel"><div class="panel-head"><span>${sorted.length} entries</span><span><a href="?C=N&O=${nextOrder('N')}">Name${indicator('N')}</a> · <a href="?C=S&O=${nextOrder('S')}">Size${indicator('S')}</a> · <a href="?C=M&O=${nextOrder('M')}">Modified${indicator('M')}</a></span></div><div class="table-wrap"><table><thead><tr><th>File name</th><th>Size</th><th>Modified</th></tr></thead><tbody>${rows}</tbody></table></div></section><p class="footer">Powered by <a href="${escapeHtml(origin)}/">MirrorDock</a> · Upstream cdnjs</p></main></body></html>`;
 }
 
-function localURL(upstream, origin) {
-  const parsed = new URL(upstream);
+function localRedirect(parsed, origin, source) {
   const match = routes.find(route => {
     const base = new URL(route.upstream);
     return parsed.origin === base.origin && parsed.pathname.startsWith(base.pathname);
   });
   if (!match) return null;
+  // The client sees the local Location as same-origin and can resend its header.
+  if (match.authorization && parsed.origin !== source.origin) return null;
   const base = new URL(match.upstream);
   return `${origin}${match.prefix}${parsed.pathname.slice(base.pathname.length)}${parsed.search}${parsed.hash}`;
 }
@@ -93,17 +95,22 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     if (!route) return false;
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-    const forwardsAuthorization = route.credential?.source === 'client';
+    const forwardsAuthorization = Boolean(route.authorization);
     const allowedHeaders = 'Range, If-Range, If-None-Match, If-Modified-Since';
     res.setHeader('Access-Control-Allow-Headers', forwardsAuthorization ? `Authorization, ${allowedHeaders}` : allowedHeaders);
-    res.setHeader('Access-Control-Expose-Headers', 'Content-Range, Accept-Ranges, ETag, Last-Modified');
+    const exposedHeaders = ['Content-Range', 'Accept-Ranges', 'ETag', 'Last-Modified'];
+    if (forwardsAuthorization) exposedHeaders.push(...authResponseHeaders);
+    res.setHeader('Access-Control-Expose-Headers', exposedHeaders.join(', '));
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return true; }
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD, OPTIONS'); res.writeHead(405); res.end('Read-only resource service'); return true; }
-    const credential = forwardsAuthorization ? String(req.headers.authorization || '').trim() : '';
-    if (forwardsAuthorization) res.setHeader('Cache-Control', 'private, no-store');
-    if (route.credential?.required && !credential) {
-      res.setHeader('WWW-Authenticate', 'Bearer realm="MirrorDock GitHub API mirror"');
+    const authorization = req.headers.authorization?.trim();
+    const credential = forwardsAuthorization ? authorization : undefined;
+    const privateResponse = Boolean(credential) || route.authorization === 'required';
+    if (forwardsAuthorization) res.setHeader('Vary', 'Authorization');
+    if (privateResponse) res.setHeader('Cache-Control', 'private, no-store');
+    if (route.authorization === 'required' && !credential) {
+      res.setHeader('WWW-Authenticate', `Bearer realm="${route.name}"`);
       res.writeHead(401); res.end('This resource requires an Authorization header'); return true;
     }
 
@@ -121,14 +128,21 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
       const upstream = await upstreamFetch(target, { method: req.method, headers, redirect: 'manual', signal: abort.signal });
       const location = upstream.headers.get('location');
       if (location && upstream.status >= 300 && upstream.status < 400) {
-        const redirected = localURL(new URL(location, target), origin);
+        const redirected = localRedirect(new URL(location, target), origin, base);
         await upstream.body?.cancel();
-        if (!redirected) { res.writeHead(502); res.end('Upstream redirect is outside the resource catalog'); return true; }
+        if (!redirected) { res.writeHead(502); res.end('Resource upstream redirect unavailable'); return true; }
         res.writeHead(upstream.status, { Location: redirected }); res.end(); return true;
       }
       for (const key of responseHeaders) {
-        if (forwardsAuthorization && (key === 'cache-control' || key === 'expires')) continue;
+        if (privateResponse && (key === 'cache-control' || key === 'expires')) continue;
+        if (forwardsAuthorization && key === 'vary') continue;
         if (upstream.headers.has(key)) res.setHeader(key, upstream.headers.get(key));
+      }
+      if (forwardsAuthorization) {
+        res.setHeader('Vary', [upstream.headers.get('vary'), 'Authorization'].filter(Boolean).join(', '));
+        for (const key of authResponseHeaders) {
+          if (upstream.headers.has(key)) res.setHeader(key, upstream.headers.get(key));
+        }
       }
       // Native fetch can decode a response; do not forward an encoded length or encoding.
       const type = (upstream.headers.get('content-type') || '').split(';')[0].trim();
@@ -141,7 +155,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
         res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:");
         res.writeHead(upstream.status); res.end(html); return true;
       }
-      if (type === 'text/html') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
+      if (forwardsAuthorization || type === 'text/html') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
       const rewrite = req.method === 'GET' && upstream.status === 200 && route.rewriteTypes.includes(type);
       if (rewrite) {
         const text = rewriteMetadata(await readMetadata(upstream.body), origin);
