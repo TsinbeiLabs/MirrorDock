@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => ({
     port: 5173,
     proxy: {
       '^/(fonts|packages|libraries|github|avatars|icons|static)/': { target: mode === 'mock' ? 'http://127.0.0.1:5175' : 'http://localhost:3000', changeOrigin: false },
-      '^/(gh|npm)/': { target: mode === 'mock' ? 'http://127.0.0.1:5175' : 'http://localhost:3000', changeOrigin: false },
+      '^/(?:ajax|gh|npm)(?:/|$)': { target: mode === 'mock' ? 'http://127.0.0.1:5175' : 'http://localhost:3000', changeOrigin: false },
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true

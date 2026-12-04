@@ -145,40 +145,21 @@ app.use('/api', (req, res, next) => requireFreshPassword(req, res, next));
 const serveDist = (req, res) => {
   const distIndex = path.join(__dirname, 'web', 'dist', 'index.html');
   if (require('fs').existsSync(distIndex)) {
-    return res.sendFile(distIndex);
+    const options = res.statusCode === 404 ? { cacheControl: false, etag: false, lastModified: false } : {};
+    return res.sendFile(distIndex, options);
   }
+  if (res.statusCode === 404) return res.type('text/plain').send('404 Not Found\n');
   res.status(503).type('text/plain').send('前端未构建，请先执行 npm run build 生成 web/dist');
 };
 
-app.get('/', serveDist);
-app.get('/admin', serveDist);
-app.get('/docs', serveDist);
+app.get(Object.values(require('./lib/sitePaths.json')), serveDist);
 
-// 废弃的登录页面路由 - 该路由未使用且导致404错误，现已移除
-// app.get('/login', (req, res) => {
-//   // 检查用户是否已登录
-//   if (req.session && req.session.user) {
-//     return res.redirect('/admin'); // 已登录用户重定向到管理页面
-//   }
-//   
-//   res.sendFile(path.join(__dirname, 'web', 'login.html'));
-// });
-
-// 前端 SPA 路由回退：生产环境对非 API 的 GET 请求返回 Vue 构建产物（web/dist/index.html）
-// 原有 /admin、/docs 等显式路由已在前方注册，不受影响
-app.use((req, res, next) => {
-  if (req.method === 'GET' && !req.path.startsWith('/api/')) {
-    const distIndex = path.join(__dirname, 'web', 'dist', 'index.html');
-    if (require('fs').existsSync(distIndex)) {
-      return res.sendFile(distIndex);
-    }
-  }
-  next();
-});
-
-// 404处理
 app.use((req, res) => {
-  res.status(404).json({ error: '请求的资源不存在' });
+  res.status(404).vary('Accept').set('Cache-Control', 'no-store');
+  if (['GET', 'HEAD'].includes(req.method) && req.accepts(['text/plain', 'text/html']) === 'text/html') {
+    return serveDist(req, res);
+  }
+  res.type('text/plain').send('404 Not Found\n');
 });
 
 // 错误处理中间件

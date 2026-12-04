@@ -141,13 +141,19 @@ test('a cross-upstream redirect cannot carry an npm token into another authentic
 
 test('cdnjs /ajax/libs renders upstream directory JSON with MirrorDock styling', async t => {
   let target;
-  const base = await start(t, async url => {
+  let conditional;
+  const base = await start(t, async (url, options) => {
     target = url.toString();
-    return new Response(JSON.stringify([{ name: 'jquery', type: 'directory', mtime: '2026-01-01T00:00:00Z' }, { name: 'README.txt', type: 'file', size: 12 }]), { headers: { 'Content-Type': 'application/json' } });
+    conditional = options.headers.get('if-none-match');
+    return Response.json([{ name: 'jquery', type: 'directory', mtime: '2026-01-01T00:00:00Z' }, { name: 'README.txt', type: 'file', size: 12 }], { headers: { 'Cache-Control': 'max-age=31536000', ETag: '"upstream-list"', 'Last-Modified': 'Thu, 01 Jan 2026 00:00:00 GMT' } });
   });
-  const response = await fetch(base + '/ajax/libs/');
+  const response = await fetch(base + '/ajax/libs/', { headers: { 'If-None-Match': '"upstream-list"' } });
   const html = await response.text();
   assert.equal(target, 'https://cdnjs.loli.net/ajax/libs/');
+  assert.equal(conditional, null);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('etag'), null);
+  assert.equal(response.headers.get('last-modified'), null);
   assert.match(html, /MirrorDock/);
   assert.match(html, /\/ajax\/libs\/jquery\//);
   assert.match(html, /README\.txt/);

@@ -101,7 +101,9 @@ const icpConfig = reactive({ enabled: false, number: '' })
 const visible = ref(null)
 const menuItems = ref([])
 const registries = ref([])
-const section = ref('containers')
+const props = defineProps({ initialSection: { type: String, default: 'containers' } })
+const section = ref(props.initialSection)
+watch(() => props.initialSection, value => { section.value = value })
 const tabs = computed(() => [{ id: 'accelerate', icon: Position, label: t('landing.accelerate') }, { id: 'search', icon: Search, label: t('md3.imageSearch') }])
 function savedTab() {
   try { const saved = localStorage.getItem('hubcmdui_landing_tab'); return ['accelerate', 'search'].includes(saved) ? saved : 'accelerate' } catch { return 'accelerate' }

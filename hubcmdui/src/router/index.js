@@ -6,45 +6,47 @@ import Login from '../views/Login.vue'
 import AdminShell from '../views/AdminShell.vue'
 import i18n from '../i18n'
 import { useAuth } from '../composables/useAuth'
+import paths from '../../lib/sitePaths.json'
 
 const routes = [
   // 公开落地页
-  { path: '/', name: 'landing', component: Landing },
+  { path: paths.landing, name: 'landing', component: Landing },
+  { path: paths.publicResources, name: 'public-resources', component: Landing, props: { initialSection: 'libraries' } },
 
   // 登录页（兼容旧链接 /admin/login）；已登录用户进入会自动跳转到 /admin
-  { path: '/admin/login', name: 'admin-login', component: Login },
+  { path: paths.adminLogin, name: 'admin-login', component: Login },
 
   // 后台管理：由 AdminShell 在「未登录」时原地展示登录页（URL 保持 /admin，不再跳转 /admin/login?redirect=...）
   {
-    path: '/admin',
+    path: paths.dashboard,
     component: AdminShell,
     children: [
       // 把 /admin 本身作为系统看板，避免额外跳到 /admin/dashboard 导致地址栏出现额外段
       { path: '', name: 'dashboard', component: () => import('../views/Dashboard.vue') },
       // 兼容旧链接：/admin/dashboard → /admin
-      { path: 'dashboard', redirect: { name: 'dashboard' } },
-      { path: 'basic', name: 'basic', component: () => import('../views/BasicConfig.vue') },
+      { path: paths.dashboardAlias, redirect: { name: 'dashboard' } },
+      { path: paths.basic, name: 'basic', component: () => import('../views/BasicConfig.vue') },
       {
-        path: 'settings',
+        path: paths.runtimeSettings,
         name: 'runtimeSettings',
         component: () => import('../views/RuntimeSettings.vue'),
         meta: { requiresFreshPassword: true }
       },
-      { path: 'docker', name: 'docker', component: () => import('../views/Docker.vue') },
-      { path: 'goproxy', name: 'goproxy', component: () => import('../views/GoProxy.vue') },
-      { path: 'resources', name: 'resources', component: () => import('../views/ResourceCatalog.vue') },
-      { path: 'cache', name: 'cache', component: () => import('../views/CacheManagement.vue') },
-      { path: 'ipaccess', name: 'ipaccess', component: () => import('../views/IpAccess.vue') },
-      { path: 'menu', name: 'menu', component: () => import('../views/Menu.vue') },
-      { path: 'network', name: 'network', component: () => import('../views/NetworkTest.vue') },
-      { path: 'traffic', name: 'traffic', component: () => import('../views/NetworkTraffic.vue') },
-      { path: 'monitoring', name: 'monitoring', component: () => import('../views/Monitoring.vue') },
-      { path: 'user', name: 'user', component: () => import('../views/UserCenter.vue') }
+      { path: paths.docker, name: 'docker', component: () => import('../views/Docker.vue') },
+      { path: paths.goproxy, name: 'goproxy', component: () => import('../views/GoProxy.vue') },
+      { path: paths.resources, name: 'resources', component: () => import('../views/ResourceCatalog.vue') },
+      { path: paths.cache, name: 'cache', component: () => import('../views/CacheManagement.vue') },
+      { path: paths.ipaccess, name: 'ipaccess', component: () => import('../views/IpAccess.vue') },
+      { path: paths.menu, name: 'menu', component: () => import('../views/Menu.vue') },
+      { path: paths.network, name: 'network', component: () => import('../views/NetworkTest.vue') },
+      { path: paths.traffic, name: 'traffic', component: () => import('../views/NetworkTraffic.vue') },
+      { path: paths.monitoring, name: 'monitoring', component: () => import('../views/Monitoring.vue') },
+      { path: paths.user, name: 'user', component: () => import('../views/UserCenter.vue') }
     ]
   },
 
   // 兜底
-  { path: '/:pathMatch(.*)*', redirect: '/' }
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('../views/NotFound.vue') }
 ]
 
 const router = createRouter({

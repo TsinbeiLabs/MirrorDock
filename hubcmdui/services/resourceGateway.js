@@ -29,7 +29,7 @@ function filterEntries() {
   empty.hidden = visible !== 0;
 }
 input.addEventListener('input', filterEntries);
-document.getElementById('directory-filter').hidden = false;
+input.disabled = false;
 filterEntries();
 `;
 const directoryFilterHash = createHash('sha256').update(directoryFilter).digest('base64');
@@ -76,15 +76,17 @@ function directoryPage({ origin, pathname, items, sortColumn, sortOrder }) {
     : `<span>${escapeHtml(pathname.slice(cdnjsParent.prefix.length))}</span>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cdnjs · MirrorDock</title><style>
 :root{color-scheme:light;--page:#f7f9fc;--surface:#fff;--surface-2:#eef3f8;--text:#101827;--muted:#5f6b7a;--primary:#2f80ed;--border:#d7e0ea}*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:15px/1.6 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.shell{max-width:1120px;margin:0 auto;padding:32px 24px 64px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:48px}.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-weight:650;font-size:20px}.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;color:var(--primary);font-weight:800}.topbar a:last-child{color:var(--muted);text-decoration:none}.eyebrow{color:var(--primary);font-size:13px;font-weight:650;letter-spacing:.04em}.hero{margin-bottom:28px}.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.12;margin:8px 0}.hero p{color:var(--muted);margin:0}.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;margin:24px 0}.crumbs a{color:var(--primary);text-decoration:none}.panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;background:var(--surface-2);color:var(--muted);font-size:13px}.panel-head a{color:var(--primary);text-decoration:none}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:15px 22px;border-bottom:1px solid var(--border)}th{font-size:12px;color:var(--muted);font-weight:650}td:first-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}td a{color:var(--text);text-decoration:none}td a:hover{color:var(--primary)}tr:last-child td{border-bottom:0}.footer{color:var(--muted);font-size:12px;margin-top:20px}.footer a{color:var(--primary);text-decoration:none}@media(max-width:640px){.shell{padding:20px 14px 40px}.topbar{margin-bottom:32px}.topbar a:last-child{display:none}.panel-head{align-items:flex-start;flex-direction:column}}
-.panel-head{flex-wrap:wrap}.directory-filter label{display:block;margin-bottom:4px}.directory-filter input{width:min(100%,20rem);padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}.directory-filter input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.panel-head [role=status]{margin-inline-end:auto}
+.panel-head{flex-wrap:wrap}.directory-toolbar{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}.directory-toolbar input{width:min(15rem,55vw);min-width:0;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}.directory-toolbar input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.directory-toolbar [role=status]{white-space:nowrap;font-variant-numeric:tabular-nums}
 </style></head><body><main class="shell">
 <nav class="topbar"><a class="brand" href="${escapeHtml(origin)}/"><span class="brand-mark">M</span><span>MirrorDock</span></a><a href="${escapeHtml(origin)}/resources">Resource mirror</a></nav>
 <section class="hero"><div class="eyebrow">CDNJS LIBRARY MIRROR</div><h1>Public file directory</h1><p>Browse cached frontend libraries through MirrorDock.</p></section>
 <nav class="crumbs" aria-label="Directory path"><a href="${cdnjsParent.prefix}">${cdnjsParent.prefix}</a>${crumbs}</nav>
 <section class="panel">
   <div class="panel-head">
-    <div id="directory-filter" class="directory-filter" hidden><label for="directory-search">Filter this directory</label><input id="directory-search" type="search" autocomplete="off" spellcheck="false"></div>
-    <span id="directory-count" role="status">${sorted.length} entries</span>
+    <div class="directory-toolbar">
+      <input id="directory-search" type="search" aria-label="Filter this directory" placeholder="Filter this directory" autocomplete="off" spellcheck="false" disabled>
+      <span id="directory-count" role="status">${sorted.length} entries</span>
+    </div>
     <span><a href="?C=N&O=${nextOrder('N')}">Name${indicator('N')}</a> · <a href="?C=S&O=${nextOrder('S')}">Size${indicator('S')}</a> · <a href="?C=M&O=${nextOrder('M')}">Modified${indicator('M')}</a></span>
   </div>
   <div class="table-wrap"><table><thead><tr><th>File name</th><th>Size</th><th>Modified</th></tr></thead><tbody>${rows}<tr id="directory-empty"${sorted.length ? ' hidden' : ''}><td colspan="3">No matching entries</td></tr></tbody></table></div>
@@ -169,12 +171,21 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) { res.writeHead(400); res.end('Invalid resource path'); return true; }
     const headers = new Headers({ 'accept-encoding': 'identity' });
     for (const key of requestHeaders) if (req.headers[key]) headers.set(key, req.headers[key]);
+    const directoryRequest = route.directory && incoming.pathname.endsWith('/');
+    if (directoryRequest) {
+      headers.delete('if-none-match');
+      headers.delete('if-modified-since');
+    }
     if (credential) headers.set('authorization', credential);
     const abort = new AbortController();
     const onClose = () => abort.abort();
     res.once('close', onClose);
     try {
       const upstream = await upstreamFetch(target, { method: req.method, headers, redirect: 'manual', signal: abort.signal });
+      if (route.directory && upstream.status === 404) {
+        await upstream.body?.cancel();
+        return false;
+      }
       const location = upstream.headers.get('location');
       if (location && upstream.status >= 300 && upstream.status < 400) {
         const redirected = localRedirect(new URL(location, target), origin, base);
@@ -195,13 +206,16 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
       }
       // Native fetch can decode a response; do not forward an encoded length or encoding.
       const type = (upstream.headers.get('content-type') || '').split(';')[0].trim();
-      if (route.directory && req.method === 'GET' && incoming.pathname.endsWith('/') && type === 'application/json') {
+      if (directoryRequest && upstream.ok && type === 'application/json') {
+        res.setHeader('Cache-Control', 'no-store');
+        for (const key of ['ETag', 'Last-Modified', 'Expires']) res.removeHeader(key);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'sha256-${directoryFilterHash}'; style-src 'unsafe-inline'; img-src 'self' data:`);
+        if (req.method === 'HEAD') { res.writeHead(upstream.status); res.end(); return true; }
         const data = JSON.parse(await readMetadata(upstream.body));
         const urlSort = incoming.searchParams.get('C');
         const urlOrder = incoming.searchParams.get('O');
         const html = directoryPage({ origin, pathname: incoming.pathname, items: Array.isArray(data) ? data : [], sortColumn: ['N', 'S', 'M'].includes(urlSort) ? urlSort : 'N', sortOrder: urlOrder === 'D' ? 'D' : 'A' });
-        res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'sha256-${directoryFilterHash}'; style-src 'unsafe-inline'; img-src 'self' data:`);
         res.writeHead(upstream.status); res.end(html); return true;
       }
       if (forwardsAuthorization || type === 'text/html') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");

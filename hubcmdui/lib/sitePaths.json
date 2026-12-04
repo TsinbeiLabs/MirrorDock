@@ -1,0 +1,19 @@
+{
+  "landing": "/",
+  "publicResources": "/resources",
+  "adminLogin": "/admin/login",
+  "dashboard": "/admin",
+  "dashboardAlias": "/admin/dashboard",
+  "basic": "/admin/basic",
+  "runtimeSettings": "/admin/settings",
+  "docker": "/admin/docker",
+  "goproxy": "/admin/goproxy",
+  "resources": "/admin/resources",
+  "cache": "/admin/cache",
+  "ipaccess": "/admin/ipaccess",
+  "menu": "/admin/menu",
+  "network": "/admin/network",
+  "traffic": "/admin/traffic",
+  "monitoring": "/admin/monitoring",
+  "user": "/admin/user"
+}

@@ -1,5 +1,6 @@
 // zh-TW
 export default {
+  notFound: { title: '找不到這個頁面', description: '請檢查網址，或前往資源目錄查找鏡像入口。', home: '返回首頁', resources: '瀏覽資源目錄' },
   resources: {
     title: '開發資源加速', subtitle: '容器映像、套件、字型與前端依賴。',
     categories: { containers: '容器映像', packages: '套件', fonts: '字型', libraries: '前端程式庫', source: '原始碼與 API', avatars: '頭像與圖示' },
