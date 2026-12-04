@@ -6,7 +6,10 @@ const http = require('node:http');
 const { createResourceGateway } = require('../services/resourceGateway');
 
 async function start(t, upstreamFetch) {
-  const server = http.createServer(createResourceGateway({ fetch: upstreamFetch }));
+  const gateway = createResourceGateway({ fetch: upstreamFetch });
+  const server = http.createServer(async (req, res) => {
+    if (!await gateway(req, res)) res.writeHead(404).end();
+  });
   t.after(() => new Promise(resolve => server.close(resolve)));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return `http://127.0.0.1:${server.address().port}`;
@@ -148,6 +151,25 @@ test('cdnjs /ajax/libs renders upstream directory JSON with MirrorDock styling',
   assert.match(html, /MirrorDock/);
   assert.match(html, /\/ajax\/libs\/jquery\//);
   assert.match(html, /README\.txt/);
+});
+
+test('cdnjs canonical directory URLs preserve query parameters and expose the parent listing', async t => {
+  const targets = [];
+  const base = await start(t, async url => {
+    targets.push(url.href);
+    return Response.json([{ name: 'libs', type: 'directory' }]);
+  });
+  const parentRedirect = await fetch(base + '/ajax?C=N&O=D', { redirect: 'manual' });
+  const librariesRedirect = await fetch(base + '/ajax/libs?C=M&O=A', { redirect: 'manual' });
+  assert.equal(parentRedirect.status, 308);
+  assert.equal(parentRedirect.headers.get('location'), '/ajax/?C=N&O=D');
+  assert.equal(librariesRedirect.status, 308);
+  assert.equal(librariesRedirect.headers.get('location'), '/ajax/libs/?C=M&O=A');
+  const parent = await fetch(base + parentRedirect.headers.get('location'));
+  assert.equal(parent.status, 200);
+  assert.match(parent.headers.get('content-type'), /^text\/html\b/);
+  assert.match(await parent.text(), /href="\/ajax\/libs\/">libs\//);
+  assert.deepEqual(targets, ['https://cdnjs.loli.net/ajax/?C=N&O=D']);
 });
 
 test('binary range responses retain bytes and Content-Range', async t => {

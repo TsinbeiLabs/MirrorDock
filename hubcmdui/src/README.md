@@ -36,10 +36,12 @@ npm run dev:mock
 | 容器镜像 | 独立 Registry Host 下的 `/v2/` | Docker Hub、GHCR、GCR、Quay、Kubernetes、MCR、Elastic、NVIDIA NGC |
 | 软件包 | `/packages/npm/`、`/packages/pypi/`、`/packages/maven/`、`/packages/go/`、`/packages/cargo/` | npm、PyPI、Maven Central、Go Modules、Cargo |
 | 字体 | `/fonts/google/` | Google Fonts CSS 与字体文件 |
-| 前端库 | `/npm/`、`/gh/`、`/libraries/cdnjs/`、`/libraries/google/` | 保留 jsDelivr 兼容入口，另提供 cdnjs 与 Google Hosted Libraries |
+| 前端库 | `/npm/`、`/gh/`、`/ajax/`、`/ajax/libs/`、`/libraries/google/` | 保留 jsDelivr 兼容入口，另提供 cdnjs 与 Google Hosted Libraries |
 | 源码与 API | `/github/raw/`、`/github/api/` | GitHub Raw 与 GitHub API |
 
 `/gh/` 与 `/npm/` 保留旧兼容路径。资源元数据中的下载地址会改写到同一分类的本地入口，二进制文件保留 Range 与缓存相关响应头。Docker Registry 客户端继续使用独立 Host 的 `/v2/` 协议入口。
+
+cdnjs 目录页支持在浏览器中按名称筛选当前目录的文件和子目录。`/ajax` 和 `/ajax/libs` 会跳转至对应的带斜杠地址。
 
 | 入口 | 调用方凭据 |
 | --- | --- |
