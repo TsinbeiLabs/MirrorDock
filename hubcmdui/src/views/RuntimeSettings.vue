@@ -582,7 +582,7 @@ onMounted(load)
   .mobile-actions {
     position: fixed;
     right: 12px;
-    bottom: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
     left: 12px;
     z-index: 6;
     display: flex;
@@ -607,6 +607,8 @@ onMounted(load)
   .head-actions .el-button { width: 100%; flex-basis: 100%; }
   .startup-row { align-items: flex-start; flex-direction: column; gap: 7px; }
   .startup-value { text-align: left; }
+  .mobile-actions { gap: 8px; }
+  .mobile-actions .el-button { min-height: 44px; padding-inline: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

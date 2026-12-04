@@ -66,7 +66,7 @@
         <span class="card-title"><el-icon><DataLine /></el-icon> {{ t('traffic.historyCurve') }}</span>
         <span class="card-hint">{{ t('traffic.sampleHint', { sec: 30 }) }}</span>
       </div>
-      <EChart :option="chartOption" height="340px" />
+      <EChart :option="chartOption" :height="compact ? '245px' : '340px'" />
     </el-card>
 
     <!-- 客户端拉取流量 Top -->
@@ -80,7 +80,7 @@
           <el-button size="small" :icon="Refresh" :loading="clientsLoading" @click="loadClients">{{ t('common.refresh') }}</el-button>
         </div>
       </div>
-      <div v-if="clients.length" class="client-table">
+      <div v-if="clients.length" class="client-table" :class="{ 'client-list': compact }">
         <div class="ct-head">
           <span class="ct-ip">{{ t('traffic.clientIp') }}</span>
           <span class="ct-bytes">{{ t('traffic.totalTraffic') }}</span>
@@ -90,10 +90,11 @@
         </div>
         <div v-for="c in clients" :key="c.ip" class="ct-row">
           <span class="ct-ip"><el-icon><Monitor /></el-icon> {{ c.ip }}</span>
-          <span class="ct-bytes">{{ formatBytes(c.bytesTotal) }}</span>
-          <span class="ct-req">{{ c.requests }}</span>
-          <span class="ct-time">{{ fmtTime(c.lastSeen) }}</span>
+          <span class="ct-bytes"><span v-if="compact" class="ct-label">{{ t('traffic.totalTraffic') }}</span>{{ formatBytes(c.bytesTotal) }}</span>
+          <span class="ct-req"><span v-if="compact" class="ct-label">{{ t('traffic.requests') }}</span>{{ c.requests }}</span>
+          <span class="ct-time"><span v-if="compact" class="ct-label">{{ t('traffic.lastActive') }}</span>{{ fmtTime(c.lastSeen) }}</span>
           <span class="ct-regs">
+            <span v-if="compact" class="ct-label">{{ t('traffic.registryDetail') }}</span>
             <span v-for="(b, reg) in c.byRegistry" :key="reg" class="reg-tag">{{ reg }} · {{ formatBytes(b) }}</span>
             <span v-if="!c.byRegistry || !Object.keys(c.byRegistry).length" class="muted">—</span>
           </span>
@@ -113,10 +114,12 @@ import { ElMessage } from 'element-plus'
 import { DataLine, Download, Upload, Refresh, Connection, Cpu, User, Monitor, WarningFilled, DocumentDelete } from '@element-plus/icons-vue'
 import EChart from '../components/EChart.vue'
 import { useThemeColors } from '../composables/useThemeColors'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 import { getNetworkTraffic, getProxyStats } from '../services'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const compact = useCompactAdminLayout(790)
 const { palette: pal } = useThemeColors()
 
 const loading = ref(false)
@@ -333,14 +336,14 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 @media (max-width: 560px) {
   .rate-grid { grid-template-columns: 1fr; }
   .rate-card { min-height: 84px; }
-  .ct-head { display: none; }
-  .ct-row {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 6px; padding: 12px 14px;
-  }
-  .ct-row .ct-ip { grid-column: 1 / -1; }
-  .ct-row .ct-regs { grid-column: 1 / -1; }
+  .traf-page > .page-head .head-actions { width: 100%; }
 }
+.client-list .ct-head { display: none; }
+.client-list .ct-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px 14px; padding: 14px; overflow-wrap: anywhere; }
+.client-list .ct-row:first-of-type, .client-list .ct-head + .ct-row { border-top: 0; }
+.client-list .ct-row :is(.ct-ip, .ct-time, .ct-regs) { grid-column: 1 / -1; }
+.client-list .ct-ip { font-weight: 650; }
+.ct-label { display: block; flex-basis: 100%; color: var(--muted); font-size: 12px; font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   .rate-card { transition: none; }
 }

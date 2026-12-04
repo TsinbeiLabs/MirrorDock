@@ -1,8 +1,15 @@
 <template>
-  <div class="resource-directory">
+  <div class="resource-directory" :class="{ 'compact-catalog': compact }">
     <nav v-if="!category" class="resource-category-nav" :aria-label="t('resources.title')"><button v-for="key in Object.keys(icons)" :key="key" :class="{ active: localCategory === key }" @click="localCategory = key">{{ t('resources.categories.' + key) }}</button></nav>
     <div v-if="error" class="resource-error" role="alert">{{ error }}<el-button @click="load">{{ t('common.refresh') }}</el-button></div>
-    <div class="resource-services" v-loading="loading">
+    <el-form v-if="compact && services.length" label-position="top" class="resource-picker">
+      <el-form-item :label="t('md3.service')">
+        <el-select :model-value="selected?.id" @update:model-value="id => select(services.find(service => service.id === id))">
+          <el-option v-for="service in services" :key="service.id" :label="service.name" :value="service.id" />
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <div v-else class="resource-services" v-loading="loading">
       <button v-for="service in services" :key="service.id" class="service-item" :class="{ selected: selected?.id === service.id }" @click="select(service)">
         <span class="service-icon"><el-icon v-if="isElementIcon(service.icon)"><component :is="elementIcon(service.icon)" /></el-icon><i v-else-if="service.icon" :class="service.icon" aria-hidden="true"></i><el-icon v-else><component :is="icons[service.category]" /></el-icon></span>
         <span class="service-text"><strong>{{ service.name }}</strong><code>{{ service.prefix }}</code></span>
@@ -29,8 +36,10 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Box, Reading, Document, User, Collection, ArrowRight, CopyDocument, Connection, Lightning, Cpu, Cloudy } from '@element-plus/icons-vue'
 import { getResourceCatalog } from '../services'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 
 const props = defineProps({ category: { type: String, default: '' } })
+const compact = useCompactAdminLayout(680)
 const localCategory = ref('packages')
 const { t } = useI18n()
 const catalog = ref([])
@@ -103,4 +112,10 @@ onMounted(load)
 .resource-error { grid-column: 1 / -1; color: var(--danger); display: flex; align-items: center; gap: 16px; }
 @media (max-width: 750px) { .resource-directory { grid-template-columns: 1fr; gap: 20px; } .resource-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .service-item { padding: 16px; gap: 8px; } .service-item > .el-icon { display: none; } .resource-detail { padding: 24px; } }
 @media (max-width: 450px) { .resource-services { grid-template-columns: 1fr; } }
+.compact-catalog { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compact-catalog .resource-category-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); }
+.compact-catalog .resource-category-nav button { min-height: 44px; padding: 8px; }
+.resource-picker { padding: 16px; border-radius: var(--md-radius-md); background: var(--bg-card); }
+.resource-picker .el-form-item { margin-bottom: 0; }
+.compact-catalog .resource-detail { min-width: 0; padding: 16px; overflow-wrap: anywhere; }
 </style>

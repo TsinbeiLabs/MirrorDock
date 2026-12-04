@@ -82,7 +82,7 @@ export function mockApiPlugin() {
           },
           '/docker/status': containers,
           '/goProxy/status': { running: true, version: '1.4.0', uptime: '12 天 4 小时' },
-          '/goProxy/stats': { requests: 18420, bytes: 782 * 1024 ** 3, errors: 12 }
+          '/goProxy/stats': { requests: 18420, bytes: 782 * 1024 ** 3, errors: 12, clients: [{ ip: '2001:db8:abcd:1234::2', bytesTotal: 781 * 1024 ** 2, requests: 42, lastSeen: '2026-12-03T09:14:00Z', byRegistry: { 'docker-hub': 728 * 1024 ** 2, ghcr: 53 * 1024 ** 2 } }] }
         }
         if (req.method === 'GET' && routes[path] !== undefined) return json(res, routes[path])
         if (req.method === 'POST' && ['/monitoring-config', '/toggle-monitoring', '/test-notification'].includes(path)) {

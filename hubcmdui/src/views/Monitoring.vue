@@ -144,7 +144,17 @@
           <span v-if="stopped.length" class="count-badge">{{ stopped.length }}</span>
         </div>
       </template>
-      <el-table :data="stopped" v-loading="loadingStopped" :empty-text="t('monitoring.emptyStopped')" class="admin-table">
+      <div v-if="compact" v-loading="loadingStopped">
+        <ul v-if="stopped.length" class="admin-records">
+          <li v-for="row in stopped" :key="row.id" class="admin-record">
+            <div class="admin-record-head"><strong>{{ row.name }}</strong><el-tag type="info" round>{{ t('monitoring.colStatusStopped') }}</el-tag></div>
+            <dl class="admin-record-fields"><div><dt>{{ t('monitoring.colImage') }}</dt><dd><code>{{ row.image }}</code></dd></div></dl>
+            <div class="admin-record-actions"><el-button type="primary" :icon="VideoPlay" @click="restart(row.id)">{{ t('monitoring.start') }}</el-button></div>
+          </li>
+        </ul>
+        <el-empty v-else :description="t('monitoring.emptyStopped')" :image-size="80" />
+      </div>
+      <el-table v-else :data="stopped" v-loading="loadingStopped" :empty-text="t('monitoring.emptyStopped')" class="admin-table">
         <el-table-column prop="name" :label="t('monitoring.colContainer')" min-width="200" />
         <el-table-column prop="image" :label="t('monitoring.colImage')" min-width="240" />
         <el-table-column :label="t('common.status')" width="120">
@@ -170,12 +180,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 import {
   Check, Monitor, Bell, CircleCheck, ChatDotRound, ChatLineRound, Link, Timer, Promotion, Warning, VideoPlay, DataLine
 } from '@element-plus/icons-vue'
 import { getMonitoringConfig, saveMonitoringConfig, toggleMonitoring, testNotification, getStoppedContainersForMonitor, startContainer } from '../services'
 
 const { t } = useI18n()
+const compact = useCompactAdminLayout(740)
 
 const form = ref({
   notificationType: 'wechat', webhookUrl: '', telegramToken: '', telegramChatId: '', monitorInterval: 60,

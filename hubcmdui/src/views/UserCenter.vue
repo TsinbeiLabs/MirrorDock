@@ -220,7 +220,12 @@ onBeforeUnmount(() => { if (relTimer) clearInterval(relTimer) })
 .stats li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .stats span { color: var(--muted); }
 .uname { margin-top: 16px; }
-@media (max-width: 767px) { .profile-column { margin-bottom: 16px; } }
+@media (max-width: 767px) {
+  .profile-column { margin-bottom: 16px; }
+  .stats li { gap: 12px; }
+  .stats li b { overflow-wrap: anywhere; text-align: end; }
+  .page .el-form .el-button { width: 100%; min-height: 44px; }
+}
 :deep(.el-card) { background: var(--bg-card); border-color: var(--border); }
 
 /* ---- 重新登录提示弹窗 ---- */

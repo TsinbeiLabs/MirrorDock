@@ -460,4 +460,8 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
 }
+@media (max-width: 480px) {
+  .reg-foot { align-items: stretch; flex-direction: column; gap: 8px; }
+  .reg-foot .save-btn { width: 100%; }
+}
 </style>

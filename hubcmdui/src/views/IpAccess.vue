@@ -697,5 +697,8 @@ onMounted(load)
   }
   .status-tag { justify-content: center; }
   .head-btn { width: 100%; justify-content: center; }
+  .mode-card { min-height: 64px; padding: 12px; }
+  .list-card :deep(.el-card__body) { padding: 14px; }
+  .list-card__header { flex-wrap: wrap; gap: 8px; }
 }
 </style>

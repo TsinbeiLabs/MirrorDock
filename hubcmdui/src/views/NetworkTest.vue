@@ -12,7 +12,15 @@
 
     <el-card shadow="never" class="panel-card">
       <div class="nt-inner">
-        <el-tabs v-model="activeTab" class="nt-tabs">
+        <el-select v-if="compact" v-model="activeTab" class="test-picker" :aria-label="t('network.title')">
+          <el-option label="Ping" value="ping" />
+          <el-option label="Traceroute" value="traceroute" />
+          <el-option label="HTTP" value="http" />
+          <el-option label="DNS" value="dns" />
+          <el-option label="TCP" value="tcp" />
+          <el-option :label="t('network.tabSpeed')" value="speed" />
+        </el-select>
+        <el-tabs v-model="activeTab" class="nt-tabs" :class="{ 'nt-tabs-compact': compact }">
           <!-- Ping -->
           <el-tab-pane name="ping">
             <template #label><span class="tab-label"><el-icon><Aim /></el-icon> Ping</span></template>
@@ -125,6 +133,7 @@
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 import {
   Promotion, Position, Link, Connection, Aim, Share, Coordinate, Switch, Odometer, DataLine
 } from '@element-plus/icons-vue'
@@ -138,6 +147,7 @@ import SpeedResult from '../components/network/SpeedResult.vue'
 
 const { t } = useI18n()
 const activeTab = ref('ping')
+const compact = useCompactAdminLayout(620)
 
 const speedPresets = [
   { label: 'Cloudflare 10MB', value: 'https://speed.cloudflare.com/__down?bytes=10000000' },
@@ -239,6 +249,8 @@ async function run(type) {
 }
 .nt-tabs :deep(.el-tabs__active-bar) { display: none; }
 .nt-tabs :deep(.el-tabs__content) { padding-top: 2px; }
+.test-picker { width: 100%; margin-bottom: 14px; }
+.nt-tabs-compact :deep(.el-tabs__header) { display: none; }
 
 .tab-label { display: inline-flex; align-items: center; gap: 6px; }
 .tab-label .el-icon { font-size: 15px; }
@@ -281,13 +293,10 @@ async function run(type) {
 }
 .empty-hint .el-icon { font-size: 18px; color: var(--accent); }
 
-@media (max-width: 640px) {
-  .nt-tabs :deep(.el-tabs__item) { padding: 0 10px !important; font-size: 12px; }
-  .console-wrap { max-width: 100%; }
-  .nt-form.console-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .nt-form.console-bar .grow { min-width: 0; }
-  .nt-form.console-bar :is(.port, .el-button) { width: 100%; }
-}
+.nt-tabs-compact .console-wrap { max-width: 100%; }
+.nt-tabs-compact .console-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nt-tabs-compact .console-bar .grow { min-width: 0; }
+.nt-tabs-compact .console-bar :is(.port, .el-button) { width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   .nt-tabs :deep(.el-tabs__item) { transition: none; }

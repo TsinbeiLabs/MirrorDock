@@ -48,19 +48,20 @@
           </el-dropdown>
         </div>
       </header>
-      <main class="admin-main"><slot /></main>
+      <main ref="main" class="admin-main"><slot /></main>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, provide } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Odometer, Cpu, Connection, Document, Operation, Histogram, Monitor, User, Sunny, Moon, Setting, DataLine, Lock, Tools, Files, Fold, Expand, ArrowDown, Collection } from '@element-plus/icons-vue'
 import { getConfig, getUserInfo, logout } from '../services'
 import { useTheme } from '../composables/useTheme'
 import { useAuth } from '../composables/useAuth'
+import { adminContentWidth } from '../composables/useAdminLayout'
 import LangSwitch from '../components/LangSwitch.vue'
 
 const groups = [
@@ -86,6 +87,12 @@ const effectiveDark = computed(() => effective.value === 'dark')
 const logo = ref('')
 const username = ref('')
 const menuOpen = ref(false)
+const main = ref(null)
+const contentWidth = ref(0)
+provide(adminContentWidth, contentWidth)
+const resize = new ResizeObserver(([entry]) => { contentWidth.value = entry.contentRect.width })
+onMounted(() => resize.observe(main.value))
+onBeforeUnmount(() => resize.disconnect())
 const sidebarExpanded = ref(window.matchMedia('(min-width: 1101px)').matches)
 const sidebarActionLabel = computed(() => t(sidebarExpanded.value || menuOpen.value ? 'md3.collapseSidebar' : 'md3.expandSidebar'))
 function toggleSidebar() {
@@ -147,8 +154,8 @@ onMounted(async () => {
   .admin-root:not(.sidebar-expanded) .side-nav section + section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 }
 @media (max-width: 700px) {
-  .admin-aside { position: fixed; z-index: 30; inset: 0 auto 0 0; width: 280px; background: var(--bg-card); transform: translateX(-100%); transition: transform .2s; border-radius: 0 24px 24px 0; }
-  .admin-aside.is-open { transform: translateX(0); }
+  .admin-aside { position: fixed; z-index: 30; inset: 0 auto 0 0; width: min(280px, 88vw); background: var(--bg-card); transform: translateX(-100%); transition: transform .2s; border-radius: 0 24px 24px 0; visibility: hidden; }
+  .admin-aside.is-open { transform: translateX(0); visibility: visible; }
   .brand span, .side-link span, .nav-label { display: block; }
   .side-link { justify-content: flex-start; padding-inline: 18px; }
   .drawer-scrim { display: block; position: fixed; inset: 0; border: 0; background: rgba(15,23,42,.4); z-index: 29; }
@@ -156,7 +163,10 @@ onMounted(async () => {
   .admin-body { padding: 0; }
   .admin-header { height: 64px; flex-basis: 64px; padding: 0 16px; }
   .header-right { gap: 4px; }
-  .username, .breadcrumb, .user-button > .el-icon { display: none; }
+  .username, .user-button > .el-icon, .preview-chip { display: none; }
+  .header-left { min-width: 0; gap: 4px; }
+  .mobile-menu, .header-right { flex-shrink: 0; }
+  .breadcrumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .admin-main { padding: 12px 12px 24px; }
 }
 </style>

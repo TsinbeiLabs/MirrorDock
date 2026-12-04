@@ -18,8 +18,35 @@
       style="margin-bottom: 16px"
     />
 
-    <el-card class="table-card" shadow="never">
-      <el-table :data="containers" v-loading="loading" stripe style="width: 100%">
+    <el-card class="table-card" :class="{ 'compact-containers': compact }" shadow="never" v-loading="loading">
+      <ul v-if="compact && containers.length" class="admin-records container-list">
+        <li v-for="row in containers" :key="row.id" class="admin-record">
+          <div class="admin-record-head">
+            <strong>{{ row.name }}</strong>
+            <el-tag :type="statusType(row.state)" size="small" effect="dark">{{ row.state }}</el-tag>
+          </div>
+          <dl class="admin-record-fields">
+            <div><dt>{{ t('docker.imageName') }}</dt><dd><code>{{ row.image }}</code></dd></div>
+            <div><dt>{{ t('docker.containerId') }}</dt><dd><code>{{ (row.id || '').slice(0, 12) }}</code></dd></div>
+          </dl>
+          <div class="admin-record-actions">
+            <el-button :icon="Document" @click="openLogs(row)">{{ t('docker.logs') }}</el-button>
+            <el-button v-if="row.state === 'running'" plain type="warning" @click="doAction('stop', row)">{{ t('docker.stop') }}</el-button>
+            <el-button v-else plain type="success" @click="doAction('start', row)">{{ t('docker.start') }}</el-button>
+            <el-dropdown trigger="click" @command="command => onContainerCommand(command, row)">
+              <el-button circle plain :icon="MoreFilled" :aria-label="`${t('common.actions')} · ${row.name}`" />
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="restart" :disabled="row.state !== 'running'">{{ t('docker.restart') }}</el-dropdown-item>
+                  <el-dropdown-item command="update">{{ t('docker.update') }}</el-dropdown-item>
+                  <el-dropdown-item command="remove" divided>{{ t('common.delete') }}</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </li>
+      </ul>
+      <el-table v-else-if="!compact && containers.length" :data="containers" stripe style="width: 100%">
         <el-table-column :label="t('docker.containerId')" min-width="140">
           <template #default="{ row }">
             <span class="mono">{{ (row.id || '').slice(0, 12) }}</span>
@@ -38,7 +65,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="t('common.actions')" min-width="320" fixed="right">
+        <el-table-column :label="t('common.actions')" min-width="320">
           <template #default="{ row }">
             <div class="container-actions">
             <el-button
@@ -78,13 +105,13 @@
     </el-card>
 
     <!-- 日志对话框 -->
-    <el-dialog v-model="logsVisible" :title="`${t('docker.containerLogs')} · ${currentName}`" width="760px">
+    <el-dialog v-model="logsVisible" :title="`${t('docker.containerLogs')} · ${currentName}`" width="760px" :fullscreen="fullScreenLogs">
       <pre class="logs-box">{{ logsText || t('docker.noLogs') }}</pre>
     </el-dialog>
 
     <!-- 更新对话框 -->
     <el-dialog v-model="updateVisible" :title="`${t('docker.updateContainer')} · ${currentName}`" width="480px">
-      <el-form label-width="80px">
+      <el-form label-position="top" @submit.prevent="submitUpdate">
         <el-form-item :label="t('docker.imageTag')">
           <el-input v-model="updateTag" :placeholder="t('docker.tagPlaceholder')" />
         </el-form-item>
@@ -99,15 +126,18 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Document, MoreFilled, Refresh } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 import {
   getDockerStatus, startContainer, stopContainer,
   restartContainer, deleteContainer, updateContainer, getContainerLogs
 } from '../services'
 
 const { t } = useI18n()
+const compact = useCompactAdminLayout(1070)
+const fullScreenLogs = useCompactAdminLayout(640)
 
 const loading = ref(false)
 const dockerStatus = ref('')
@@ -144,9 +174,8 @@ async function load() {
     // 后端 /api/docker/status 返回的是数组（每容器一项；Docker 不可用时返回 [{ error: 'DOCKER_UNAVAILABLE', state: 'error', ... }]）
     const data = await getDockerStatus()
     const arr = Array.isArray(data) ? data : []
-    const hasContainers = arr.length > 0
     const firstHasError = !!(arr[0] && arr[0].error)
-    dockerStatus.value = hasContainers && !firstHasError ? 'running' : 'stopped'
+    dockerStatus.value = Array.isArray(data) && !firstHasError ? 'running' : 'stopped'
     containers.value = normalize(arr.filter(c => !c.error))
   } catch (e) {
     dockerStatus.value = 'stopped'
@@ -171,6 +200,17 @@ async function doAction(action, row) {
   } catch (e) {
     ElMessage.error(t('docker.operationFailed') + (e.response?.data?.error || e.message))
   }
+}
+
+async function onContainerCommand(command, row) {
+  if (command === 'update') return openUpdate(row)
+  if (command === 'remove') {
+    const confirmed = await ElMessageBox.confirm(t('docker.confirmRemoveContainer'), row.name, {
+      type: 'warning', confirmButtonText: t('common.delete'), cancelButtonText: t('common.cancel')
+    }).then(() => true, () => false)
+    if (!confirmed) return
+  }
+  await doAction(command, row)
 }
 
 function openLogs(row) {
@@ -224,10 +264,17 @@ onMounted(load)
 .mono { font-family: 'Fira Code', ui-monospace, monospace; color: var(--fg-2); }
 .container-actions { display: flex; flex-wrap: wrap; gap: 10px 8px; padding-block: 4px; }
 .container-actions :deep(.el-button + .el-button) { margin-left: 0; }
+.compact-containers { padding: 0; border: 0; background: transparent; }
+.compact-containers :deep(.el-card__body) { padding: 0; }
+.container-list .admin-record { background: var(--bg-card); }
+.container-list .admin-record-actions > .el-dropdown { margin-inline-start: auto; }
+.docker-view :deep(.el-dialog.is-fullscreen) { max-width: 100%; }
+.docker-view :deep(.el-dialog__title) { overflow-wrap: anywhere; }
+.docker-view :deep(.el-dialog.is-fullscreen .logs-box) { max-height: calc(100dvh - 144px); }
 .logs-box {
   background: var(--code-bg); color: var(--fg); padding: 14px;
   border-radius: 8px; max-height: 420px; overflow: auto;
   font-family: 'Fira Code', ui-monospace, monospace; font-size: 12px; white-space: pre-wrap;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); overflow-wrap: anywhere;
 }
 </style>

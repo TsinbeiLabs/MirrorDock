@@ -535,4 +535,11 @@ onMounted(load)
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .form-grid.two { grid-template-columns: 1fr; }
 }
+@media (max-width: 480px) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-card { padding: 12px; }
+  .stat-ic { display: none; }
+  .stat-val { font-size: 20px; overflow-wrap: anywhere; }
+  .block-actions .el-button { width: 100%; }
+}
 </style>

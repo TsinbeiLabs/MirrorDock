@@ -82,7 +82,7 @@
             <button v-for="kind in ['all', 'cpu', 'memory']" :key="kind" :aria-pressed="resourceKind === kind" :class="{ selected: resourceKind === kind }" @click="resourceKind = kind">{{ t('md3.' + ({ all: 'allSystems', cpu: 'cpuOnly', memory: 'memoryOnly' }[kind])) }}</button>
           </div>
         </div>
-        <EChart :option="trendOption" height="270px" />
+        <EChart :option="trendOption" :height="compact ? '220px' : '270px'" />
         <p class="chart-caption">{{ trendHint }}</p>
       </div>
 
@@ -132,7 +132,18 @@
           <h2 class="card-title">{{ t('md3.containers') }} <span class="count-chip">{{ containers.length }}</span></h2>
           <el-input v-model="containerQuery" class="container-search" :prefix-icon="Search" :placeholder="t('md3.searchContainers')" :aria-label="t('md3.searchContainers')" clearable />
         </div>
-        <el-table v-if="dockerRunning && containers.length" :data="filteredContainers" style="width: 100%">
+        <ul v-if="compact && dockerRunning && filteredContainers.length" class="admin-records dashboard-containers">
+          <li v-for="row in filteredContainers" :key="row.id || row.name" class="admin-record">
+            <div class="admin-record-head"><strong>{{ row.name }}</strong><span class="container-state" :class="row.state"><i></i>{{ row.state }}</span></div>
+            <dl class="admin-record-fields">
+              <div class="container-image"><dt>{{ t('dashboard.colImage') }}</dt><dd><code>{{ row.image }}</code></dd></div>
+              <div><dt>CPU</dt><dd>{{ row.cpu }}</dd></div>
+              <div><dt>{{ t('dashboard.colMemory') }}</dt><dd>{{ row.memory }}</dd></div>
+              <div class="container-created"><dt>{{ t('dashboard.colCreated') }}</dt><dd>{{ row.created }}</dd></div>
+            </dl>
+          </li>
+        </ul>
+        <el-table v-else-if="!compact && dockerRunning && containers.length" :data="filteredContainers" style="width: 100%">
           <el-table-column :label="t('common.name')" prop="name" min-width="180" show-overflow-tooltip><template #default="{ row }"><span class="container-name"><el-icon><Box /></el-icon>{{ row.name }}</span></template></el-table-column>
           <el-table-column :label="t('dashboard.colImage')" prop="image" min-width="240" show-overflow-tooltip />
           <el-table-column :label="t('common.status')" min-width="100">
@@ -144,7 +155,7 @@
           <el-table-column :label="t('dashboard.colMemory')" prop="memory" min-width="100" />
           <el-table-column :label="t('dashboard.colCreated')" prop="created" min-width="170" show-overflow-tooltip />
         </el-table>
-        <el-empty v-else :description="dockerRunning ? t('dashboard.noContainer') : t('dashboard.dockerNotRunning')" />
+        <el-empty v-else :description="dockerRunning ? t(containerQuery.trim() && containers.length ? 'dashboard.noMatchingContainers' : 'dashboard.noContainer') : t('dashboard.dockerNotRunning')" />
       </div>
     </div>
   </div>
@@ -158,6 +169,7 @@ import { Box, Monitor, Cpu, Files, Refresh, PieChart, ArrowRight, Search } from 
 import EChart from '../components/EChart.vue'
 import Sparkline from '../components/Sparkline.vue'
 import { useThemeColors } from '../composables/useThemeColors'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 import { getSystemResources, getDockerStatus, getMetricsHistory } from '../services'
 
 // 必须显式声明 name，keep-alive 的 include 才能匹配到本组件
@@ -165,6 +177,7 @@ defineOptions({ name: 'Dashboard' })
 
 const { palette: pal } = useThemeColors()
 const { t } = useI18n()
+const compact = useCompactAdminLayout(940)
 
 // ---------- 数据 ----------
 const cpuVal = ref(0)
@@ -621,6 +634,8 @@ function formatUptime(seconds) {
 .container-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
 .container-state.paused i { background: var(--warning); }
 .container-state.exited i, .container-state.dead i { background: var(--muted); }
+.dashboard-containers .admin-record-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-containers :is(.container-image, .container-created) { grid-column: 1 / -1; }
 @media (max-width: 1200px) { .cell-kpi, .cell-docker { grid-column: span 6; } .cell-trend { grid-column: span 12; grid-row: auto; } .cell-net, .cell-donut { grid-column: span 6; } }
 @media (max-width: 600px) {
   .dashboard { gap: 20px; }
@@ -635,5 +650,8 @@ function formatUptime(seconds) {
   .kpi-foot-lab { display: none; }
   .docker-grid { gap: 18px; }
   .container-search { width: 100%; }
+}
+@media (max-width: 420px) {
+  .cell-kpi, .cell-docker { grid-column: span 12; }
 }
 </style>

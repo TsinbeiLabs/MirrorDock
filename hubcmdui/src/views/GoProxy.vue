@@ -108,7 +108,34 @@
         </div>
       </template>
 
+      <div v-if="compact" v-loading="loading">
+        <ul v-if="serverForm.registries.length" class="admin-records">
+          <li v-for="row in serverForm.registries" :key="rowKey(row)" class="admin-record">
+            <div class="admin-record-head">
+              <strong>{{ row.name }}</strong>
+              <el-tag :type="isEnabled(row) ? 'success' : 'info'" size="small">{{ t(isEnabled(row) ? 'goproxy.statusEnabled' : 'goproxy.statusDisabled') }}</el-tag>
+            </div>
+            <dl class="admin-record-fields">
+              <div><dt>{{ t('goproxy.colMatchHosts') }}</dt><dd class="hosts-cell"><span v-for="host in row.hosts" :key="host" class="host-chip">{{ host }}</span><span v-if="!row.hosts?.length">—</span></dd></div>
+              <div><dt>{{ t('goproxy.colUpstream') }}</dt><dd><code>{{ row.upstream }}</code></dd></div>
+              <div><dt>{{ t('goproxy.colAuth') }}</dt><dd>{{ authLabel(row.auth?.type) }}</dd></div>
+            </dl>
+            <div class="admin-record-actions">
+              <el-button type="primary" plain @click="onEditReg(row)">{{ t('common.edit') }}</el-button>
+              <el-dropdown trigger="click" @command="command => command === 'toggle' ? onToggleReg(row) : onDeleteReg(row)">
+                <el-button plain>{{ t('common.actions') }}<el-icon><ArrowDown /></el-icon></el-button>
+                <template #dropdown><el-dropdown-menu>
+                  <el-dropdown-item command="toggle">{{ t(isEnabled(row) ? 'goproxy.disable' : 'common.enabled') }}</el-dropdown-item>
+                  <el-dropdown-item command="delete" divided>{{ t('common.delete') }}</el-dropdown-item>
+                </el-dropdown-menu></template>
+              </el-dropdown>
+            </div>
+          </li>
+        </ul>
+        <el-empty v-else :description="t('goproxy.emptyRegistries')" :image-size="80" />
+      </div>
       <el-table
+        v-else
         v-loading="loading"
         :data="serverForm.registries"
         :row-key="rowKey"
@@ -144,7 +171,7 @@
             <el-tag v-else type="info" effect="plain" size="small">{{ t('goproxy.statusDisabled') }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="t('common.actions')" width="180" fixed="right">
+        <el-table-column :label="t('common.actions')" width="180">
           <template #default="{ row }">
             <el-button circle size="small" type="primary" plain @click="onEditReg(row)" :title="t('common.edit')">
               <el-icon><Edit /></el-icon>
@@ -313,12 +340,14 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Refresh, RefreshRight, Setting, Box, Document, Edit, SwitchButton, Delete, Plus,
-  Connection, EditPen, Compass, Link, Lock, Key, Clock, User, WarningFilled, CircleCheck, CircleClose
+  Connection, EditPen, Compass, Link, Lock, Key, Clock, User, WarningFilled, CircleCheck, CircleClose, ArrowDown
 } from '@element-plus/icons-vue'
 import { getGoConfig, saveGoConfig, reloadGoProxy, goProxyStatus } from '../services'
 import { useI18n } from 'vue-i18n'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 
 const { t } = useI18n()
+const compact = useCompactAdminLayout(1060)
 
 // 表单数据 = 完整的 Go 端 Config（含 server + default + registries[]）
 const serverForm = reactive({

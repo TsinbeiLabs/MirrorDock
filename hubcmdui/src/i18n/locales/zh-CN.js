@@ -188,6 +188,7 @@ export default {
     "colMemory": "内存",
     "colCreated": "创建时间",
     "noContainer": "暂无容器",
+    "noMatchingContainers": "没有找到匹配的容器",
     "dockerNotRunning": "Docker 服务未运行",
     "unknown": "未知",
     "core": "核",

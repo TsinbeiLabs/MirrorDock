@@ -35,8 +35,21 @@
 
     <!-- ============ 菜单项表格 ============ -->
     <div class="table-card" v-loading="loading">
+      <ul v-if="compact && filteredItems.length" class="admin-records">
+        <li v-for="row in filteredItems" :key="rowKey(row)" class="admin-record">
+          <div class="admin-record-head">
+            <span class="cell-primary"><span class="cell-icon" :class="{ 'cell-icon--empty': !row.icon }" v-html="getMenuIconSvg(row.icon)" /><strong>{{ row.text || '—' }}</strong></span>
+            <el-tag v-if="row.newTab" size="small" type="info">{{ t('menu.colNewTab') }}</el-tag>
+          </div>
+          <dl class="admin-record-fields"><div><dt>{{ t('menu.colLink') }}</dt><dd><code>{{ row.link || '—' }}</code></dd></div></dl>
+          <div class="admin-record-actions">
+            <el-button type="primary" plain @click="openEdit(row)">{{ t('common.edit') }}</el-button>
+            <el-button type="danger" plain @click="onDelete(row)">{{ t('common.delete') }}</el-button>
+          </div>
+        </li>
+      </ul>
       <el-table
-        v-if="filteredItems.length"
+        v-else-if="filteredItems.length"
         :data="filteredItems"
         :row-key="rowKey"
         :empty-text="t('menu.emptyTable')"
@@ -71,7 +84,7 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column :label="t('common.actions')" width="160" align="center" fixed="right">
+        <el-table-column :label="t('common.actions')" width="160" align="center">
           <template #default="{ row }">
             <div class="row-actions">
               <el-button circle size="small" type="primary" plain @click="openEdit(row)" :title="t('common.edit')">
@@ -261,8 +274,10 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete, EditPen, Link, Promotion, View, Check, Menu, Search, Refresh, Picture, ArrowDown } from '@element-plus/icons-vue'
 import { getMenuItems, saveMenuItems } from '../services'
 import { getMenuIconSvg, MENU_ICON_LIST, isCustomIconSvg } from '../lib/menuIcons'
+import { useCompactAdminLayout } from '../composables/useAdminLayout'
 
 const { t } = useI18n()
+const compact = useCompactAdminLayout(930)
 
 const menuIconList = MENU_ICON_LIST
 

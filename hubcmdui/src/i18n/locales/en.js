@@ -188,6 +188,7 @@ export default {
     "colMemory": "Memory",
     "colCreated": "Created",
     "noContainer": "No Containers",
+    "noMatchingContainers": "No matching containers",
     "dockerNotRunning": "Docker service not running",
     "unknown": "Unknown",
     "core": "cores",
