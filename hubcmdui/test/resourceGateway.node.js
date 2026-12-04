@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { createResourceGateway } = require('../services/resourceGateway');
 
-async function start(t, upstreamFetch) {
-  const server = http.createServer(createResourceGateway({ fetch: upstreamFetch }));
+async function start(t, upstreamFetch, options = {}) {
+  const server = http.createServer(createResourceGateway({ fetch: upstreamFetch, ...options }));
   t.after(() => new Promise(resolve => server.close(resolve)));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return `http://127.0.0.1:${server.address().port}`;
@@ -61,6 +61,24 @@ test('jsDelivr /npm is distinct from the npm registry', async t => {
   const base = await start(t, async url => { target = url.toString(); return new Response('package file'); });
   await (await fetch(base + '/npm/vue@3/dist/vue.global.js')).text();
   assert.equal(target, 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js');
+});
+
+test('GitHub API rejects anonymous resource requests', async t => {
+  const base = await start(t, async () => { throw new Error('Anonymous request reached upstream'); });
+  const response = await fetch(base + '/github/api/repos/vuejs/core', { headers: { Authorization: 'Bearer client-token' } });
+  assert.equal(response.status, 401);
+  assert.match(response.headers.get('www-authenticate'), /Bearer/);
+});
+
+test('GitHub API uses configured server credential instead of client credential', async t => {
+  let authorization;
+  const base = await start(t, async (url, options) => {
+    authorization = options.headers.get('authorization');
+    return new Response('{}', { headers: { 'Content-Type': 'application/json' } });
+  }, { credentialProvider: async () => 'server-token' });
+  const response = await fetch(base + '/github/api/repos/vuejs/core', { headers: { Authorization: 'Bearer client-token' } });
+  assert.equal(response.status, 200);
+  assert.equal(authorization, 'Bearer server-token');
 });
 
 test('cdnjs /ajax/libs renders upstream directory JSON with MirrorDock styling', async t => {

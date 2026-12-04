@@ -7,6 +7,22 @@ const responseHeaders = ['content-type', 'cache-control', 'expires', 'last-modif
 const maxMetadataBytes = 32 * 1024 * 1024;
 const routes = [...catalog].sort((a, b) => b.prefix.length - a.prefix.length);
 
+async function resolveCredential(route) {
+  const config = route.credential;
+  if (!config) return '';
+  if (config.env && process.env[config.env]) return process.env[config.env].trim();
+  if (config.registryId) {
+    try {
+      const { getPlainCredential } = require('./registryCredentialService');
+      const credential = await getPlainCredential(config.registryId);
+      return credential?.password || '';
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
 }
@@ -85,7 +101,7 @@ async function readMetadata(body) {
 
 // The transport is the single external boundary. Express and the local preview
 // use the same handler; tests replace only the upstream fetch transport.
-function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {}) {
+function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch, credentialProvider = resolveCredential } = {}) {
   return async function resourceGateway(req, res) {
     const origin = `${req.protocol || (req.socket.encrypted ? 'https' : 'http')}://${req.headers.host}`;
     const incoming = new URL(req.originalUrl || req.url, origin);
@@ -98,6 +114,11 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return true; }
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow', 'GET, HEAD, OPTIONS'); res.writeHead(405); res.end('Read-only resource service'); return true; }
+    const credential = await credentialProvider(route);
+    if (route.credential?.required && !credential) {
+      res.setHeader('WWW-Authenticate', 'Bearer realm="MirrorDock GitHub API mirror"');
+      res.writeHead(401); res.end('This resource requires a configured upstream credential'); return true;
+    }
 
     const base = new URL(route.upstream);
     const target = new URL(incoming.pathname.slice(route.prefix.length), base);
@@ -105,6 +126,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) { res.writeHead(400); res.end('Invalid resource path'); return true; }
     const headers = new Headers({ 'accept-encoding': 'identity' });
     for (const key of requestHeaders) if (req.headers[key]) headers.set(key, req.headers[key]);
+    if (credential) headers.set('authorization', `Bearer ${credential}`);
     const abort = new AbortController();
     const onClose = () => abort.abort();
     res.once('close', onClose);

@@ -39,6 +39,9 @@ services:
       - GO_PROXY_ADMIN_TOKEN=${GO_PROXY_ADMIN_TOKEN:-change-me-to-a-strong-random-token}
       # 会话签名密钥。生成：openssl rand -hex 32
       - SESSION_SECRET=${SESSION_SECRET:-}
+      # GitHub API PAT for the read-only /github/api/ resource mirror.
+      # Requests are rejected with 401 when this is empty.
+      - GITHUB_API_TOKEN=${GITHUB_API_TOKEN:-}
       # 镜像搜索由 hubcmd-ui 服务端访问 Docker Hub、GitHub、Quay 等外部 API。
       # 默认不注入代理变量；extra_hosts + DNS/SNI 直连时保持下面三行注释。
       # 使用 HTTP(S) 上游代理时才取消注释；HTTPS 目标会由 UI 建立 CONNECT 隧道。

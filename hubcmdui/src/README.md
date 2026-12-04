@@ -40,3 +40,5 @@ npm run dev:mock
 | 源码与 API | `/github/raw/`、`/github/api/` | GitHub Raw 与 GitHub API |
 
 `/gh/` 与 `/npm/` 保留旧兼容路径。资源元数据中的下载地址会改写到同一分类的本地入口，二进制文件保留 Range 与缓存相关响应头。Docker Registry 客户端继续使用独立 Host 的 `/v2/` 协议入口。
+
+GitHub API 镜像 `/github/api/` 只接受服务端配置的凭据。部署时在 `.env` 设置 `GITHUB_API_TOKEN`，或配置 `ghcr` Registry 凭据复用其中的 Token。未配置凭据时接口返回 `401`，客户端请求中的 `Authorization` 不会被转发到任意资源上游。
