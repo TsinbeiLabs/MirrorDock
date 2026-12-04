@@ -161,7 +161,7 @@ export default {
     ,"saveIcp": "保存备案信息"
     ,"icpSwitchLabel": "显示备案号"
     ,"icpSwitchDesc": "开启后，备案号会显示在公开首页页脚。"
-    ,"icpNumberPlaceholder": "例如：浙ICP备2023028178号-2"
+    ,"icpNumberPlaceholder": "例如：浙ICP备0000000000号-1"
     ,"icpSaved": "备案信息已保存"
   },
   "dashboard": {

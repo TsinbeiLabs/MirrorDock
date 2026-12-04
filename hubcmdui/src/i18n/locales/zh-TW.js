@@ -161,7 +161,7 @@ export default {
     ,"saveIcp": "保存備案資訊"
     ,"icpSwitchLabel": "顯示備案號"
     ,"icpSwitchDesc": "開啟後，備案號會顯示在公開首頁頁腳。"
-    ,"icpNumberPlaceholder": "例如：浙ICP备2023028178号-2"
+    ,"icpNumberPlaceholder": "例如：浙ICP备0000000000号-1"
     ,"icpSaved": "備案資訊已保存"
   },
   "dashboard": {

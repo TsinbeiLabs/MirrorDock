@@ -161,7 +161,7 @@ export default {
     ,"saveIcp": "Save filing information"
     ,"icpSwitchLabel": "Show filing number"
     ,"icpSwitchDesc": "When enabled, the filing number appears in the public homepage footer."
-    ,"icpNumberPlaceholder": "For example: 浙ICP备2023028178号-2"
+    ,"icpNumberPlaceholder": "For example: 浙ICP备0000000000号-1"
     ,"icpSaved": "Filing information saved"
   },
   "dashboard": {
