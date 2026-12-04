@@ -106,7 +106,7 @@ export default {
     "username": "用戶名",
     "password": "密碼",
     "captcha": "驗證碼",
-    "captchaPlaceholder": "請輸入右側驗證碼",
+    "captchaPlaceholder": "請輸入驗證碼",
     "loginBtn": "登 錄",
     "loadingCaptcha": "載入中",
     "captchaRetry": "點擊重試",

@@ -568,12 +568,16 @@ onMounted(load)
   gap: 12px;
 }
 .form-row--2col {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 600px) {
+  .form-row--2col { grid-template-columns: minmax(0, 1fr); }
+  :deep(.menu-edit-dialog .el-dialog__body), :deep(.menu-edit-dialog .el-dialog__footer) { padding-inline: 0; }
 }
 .form-row--bottom { margin-top: 4px; }
 
 /* 表单组 */
-.form-group { margin-bottom: 12px; }
+.form-group { min-width: 0; margin-bottom: 12px; }
 .form-group--inline { margin-bottom: 0; }
 .form-label {
   display: flex;

@@ -8,7 +8,7 @@
     </div>
 
     <el-row :gutter="16">
-      <el-col :span="10">
+      <el-col :xs="24" :sm="10" class="profile-column">
         <el-card shadow="never" class="profile">
           <div class="avatar"><el-icon><User /></el-icon></div>
           <h3>{{ info.username || '-' }}</h3>
@@ -22,7 +22,7 @@
         </el-card>
       </el-col>
 
-      <el-col :span="14">
+      <el-col :xs="24" :sm="14">
         <el-card shadow="never">
           <template #header><span>{{ t('user.changePasswordTitle') }}</span></template>
           <el-form label-width="100px" :model="pw">
@@ -220,6 +220,7 @@ onBeforeUnmount(() => { if (relTimer) clearInterval(relTimer) })
 .stats li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .stats span { color: var(--muted); }
 .uname { margin-top: 16px; }
+@media (max-width: 767px) { .profile-column { margin-bottom: 16px; } }
 :deep(.el-card) { background: var(--bg-card); border-color: var(--border); }
 
 /* ---- 重新登录提示弹窗 ---- */

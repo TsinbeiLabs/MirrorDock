@@ -284,8 +284,9 @@ async function run(type) {
 @media (max-width: 640px) {
   .nt-tabs :deep(.el-tabs__item) { padding: 0 10px !important; font-size: 12px; }
   .console-wrap { max-width: 100%; }
-  .nt-form.console-bar { flex-wrap: wrap; }
-  .nt-form.console-bar .el-button { width: 100%; }
+  .nt-form.console-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .nt-form.console-bar .grow { min-width: 0; }
+  .nt-form.console-bar :is(.port, .el-button) { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

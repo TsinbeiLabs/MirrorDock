@@ -965,4 +965,8 @@ onMounted(load)
   .banner-row { flex-wrap: wrap; }
   .banner-pill { margin-left: auto; }
 }
+@media (max-width: 600px) {
+  :deep(.proxy-edit-dialog) { padding: 16px; }
+  .form-section { padding-inline: 0; }
+}
 </style>

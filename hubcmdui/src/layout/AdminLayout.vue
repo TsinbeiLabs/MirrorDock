@@ -157,6 +157,6 @@ onMounted(async () => {
   .admin-header { height: 64px; flex-basis: 64px; padding: 0 16px; }
   .header-right { gap: 4px; }
   .username, .breadcrumb, .user-button > .el-icon { display: none; }
-  .admin-main { padding: 12px 16px 24px; }
+  .admin-main { padding: 12px 12px 24px; }
 }
 </style>

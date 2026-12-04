@@ -106,7 +106,7 @@ export default {
     "username": "用户名",
     "password": "密码",
     "captcha": "验证码",
-    "captchaPlaceholder": "请输入右侧验证码",
+    "captchaPlaceholder": "请输入验证码",
     "loginBtn": "登 录",
     "loadingCaptcha": "加载中",
     "captchaRetry": "点击重试",

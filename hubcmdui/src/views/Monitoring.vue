@@ -92,7 +92,7 @@
           <div class="sec-head"><el-icon><Timer /></el-icon><span>{{ t('monitoring.monitorRules') }}</span></div>
         </template>
         <el-form label-position="top" class="mon-form">
-          <el-form-item :label="t('monitoring.checkInterval')">
+          <el-form-item :label="t('monitoring.checkInterval')" class="interval-field">
             <el-input-number v-model="form.monitorInterval" :min="10" :max="3600" :step="10" controls-position="right" />
             <span class="unit">{{ t('monitoring.unitSecond') }}</span>
             <div class="field-hint">{{ t('monitoring.checkIntervalHint2') }}</div>
@@ -341,6 +341,9 @@ onMounted(load)
 
 @media (max-width: 880px) {
   .mon-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .interval-field :deep(.el-input-number) { flex: 1 1 auto; min-width: 0; }
 }
 @media (max-width: 480px) { .traffic-grid { grid-template-columns: 1fr; } .status-banner { align-items: flex-start; } .sb-ico { display: none; } }
 @media (prefers-reduced-motion: reduce) {

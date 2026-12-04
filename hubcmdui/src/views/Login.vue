@@ -44,7 +44,7 @@
             <div
               class="captcha-box"
               :class="{ error: captchaError, loading: captchaLoading }"
-              :title="t('login.captchaPlaceholder')"
+              :title="t('common.refresh')"
               @click="loadCaptcha"
             >
               <template v-if="captchaLoading">
@@ -342,6 +342,12 @@ onMounted(async () => {
   display: flex;
   gap: 12px;
   align-items: center;
+  width: 100%;
+}
+@media (max-width: 400px) {
+  .login-wrap { padding-inline: 12px; }
+  .login-card { padding-inline: 0; }
+  .captcha-row { flex-direction: column; align-items: stretch; }
 }
 .captcha-box {
   flex: 0 0 auto;

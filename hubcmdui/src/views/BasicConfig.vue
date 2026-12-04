@@ -376,7 +376,7 @@ onMounted(() => {
 
 .registry-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
 
@@ -414,6 +414,10 @@ onMounted(() => {
   word-break: break-word;
 }
 .reg-domain { color: var(--muted); font-size: 12px; margin-top: 2px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+@media (max-width: 600px) {
+  .reg-card { padding: 12px; }
+  .reg-domain { overflow-wrap: anywhere; }
+}
 
 .reg-status {
   display: flex; align-items: center; gap: 4px; font-size: 12px;

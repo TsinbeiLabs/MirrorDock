@@ -239,6 +239,18 @@ a { color: var(--md-primary); }
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
 @media (max-width: 600px) {
-  .el-card__body, .el-card__header { padding: 18px; }
+  .el-card__body, .el-card__header { padding: 16px; }
   .admin-main .page-head h2, .admin-main .page-title, .admin-main .head-text h1 { font-size: 24px; }
+
+  .admin-main .el-form:not(.el-form--label-top) > .el-form-item { flex-direction: column; }
+  .admin-main .el-form:not(.el-form--label-top) > .el-form-item > .el-form-item__label {
+    min-width: 100%; height: auto; justify-content: flex-start; padding: 0; margin-bottom: 8px; line-height: 1.5;
+  }
+  /* Element Plus reserves the desktop label width on action rows using an inline margin. */
+  .admin-main .el-form:not(.el-form--label-top) > .el-form-item > .el-form-item__content { margin-left: 0 !important; }
+
+  :is(.admin-main, .login-wrap) :is(.el-input, .el-textarea, .el-select) :is(input.el-input__inner, textarea.el-textarea__inner, input.el-select__input) { font-size: 16px; }
+  .admin-main .el-dialog { max-width: calc(100% - 24px); padding: 16px; }
+  .admin-main .el-dialog .dialog-footer { flex-wrap: wrap; }
+  .admin-main .el-dialog .dialog-footer .el-button + .el-button { margin-left: 0; }
 }

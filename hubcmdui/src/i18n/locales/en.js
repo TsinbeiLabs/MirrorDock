@@ -106,7 +106,7 @@ export default {
     "username": "Username",
     "password": "Password",
     "captcha": "Captcha",
-    "captchaPlaceholder": "Enter the code on the right",
+    "captchaPlaceholder": "Enter the verification code",
     "loginBtn": "Sign In",
     "loadingCaptcha": "Loading",
     "captchaRetry": "Click to retry",

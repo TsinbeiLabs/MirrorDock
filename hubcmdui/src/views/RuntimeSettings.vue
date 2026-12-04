@@ -579,7 +579,6 @@ onMounted(load)
   .card-title { align-items: flex-start; }
   .card-title > .el-tag { flex: 0 0 auto; }
   .registry-groups { gap: 12px; }
-  .parameter-group { padding: 15px; }
   .mobile-actions {
     position: fixed;
     right: 12px;
