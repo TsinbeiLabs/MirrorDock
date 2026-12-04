@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { createResourceGateway } = require('../services/resourceGateway');
 
-async function start(t, upstreamFetch, options = {}) {
-  const server = http.createServer(createResourceGateway({ fetch: upstreamFetch, ...options }));
+async function start(t, upstreamFetch) {
+  const server = http.createServer(createResourceGateway({ fetch: upstreamFetch }));
   t.after(() => new Promise(resolve => server.close(resolve)));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return `http://127.0.0.1:${server.address().port}`;
@@ -65,20 +65,24 @@ test('jsDelivr /npm is distinct from the npm registry', async t => {
 
 test('GitHub API rejects anonymous resource requests', async t => {
   const base = await start(t, async () => { throw new Error('Anonymous request reached upstream'); });
-  const response = await fetch(base + '/github/api/repos/vuejs/core', { headers: { Authorization: 'Bearer client-token' } });
+  const response = await fetch(base + '/github/api/repos/vuejs/core');
   assert.equal(response.status, 401);
   assert.match(response.headers.get('www-authenticate'), /Bearer/);
 });
 
-test('GitHub API uses configured server credential instead of client credential', async t => {
+test('GitHub API forwards the client credential only to the GitHub route', async t => {
   let authorization;
+  let target;
   const base = await start(t, async (url, options) => {
+    target = url.toString();
     authorization = options.headers.get('authorization');
-    return new Response('{}', { headers: { 'Content-Type': 'application/json' } });
-  }, { credentialProvider: async () => 'server-token' });
+    return new Response('{}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+  });
   const response = await fetch(base + '/github/api/repos/vuejs/core', { headers: { Authorization: 'Bearer client-token' } });
   assert.equal(response.status, 200);
-  assert.equal(authorization, 'Bearer server-token');
+  assert.equal(target, 'https://api.github.com/repos/vuejs/core');
+  assert.equal(authorization, 'Bearer client-token');
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
 });
 
 test('cdnjs /ajax/libs renders upstream directory JSON with MirrorDock styling', async t => {
