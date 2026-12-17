@@ -101,8 +101,7 @@ function localRedirect(parsed, origin, source) {
     return parsed.origin === base.origin && parsed.pathname.startsWith(base.pathname);
   });
   if (!match) return null;
-  // The client sees the local Location as same-origin and can resend its header.
-  if (match.authorization && parsed.origin !== source.origin) return null;
+  if (source.authorization && match.authorization && source.credentialScope !== match.credentialScope) return null;
   const base = new URL(match.upstream);
   return `${origin}${match.prefix}${parsed.pathname.slice(base.pathname.length)}${parsed.search}${parsed.hash}`;
 }
@@ -111,6 +110,7 @@ function rewriteMetadata(text, origin) {
   // Match only catalogued URL bases; never accept a host supplied in a query string.
   const byUpstream = [...catalog].sort((a, b) => b.upstream.length - a.upstream.length);
   for (const route of byUpstream) {
+    if (route.rewriteMetadata === false) continue;
     const local = origin + route.prefix;
     text = text.replaceAll(route.upstream, local);
     text = text.replaceAll(route.upstream.replace(/^https:/, ''), local.replace(/^https?:/, ''));
@@ -188,7 +188,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
       }
       const location = upstream.headers.get('location');
       if (location && upstream.status >= 300 && upstream.status < 400) {
-        const redirected = localRedirect(new URL(location, target), origin, base);
+        const redirected = localRedirect(new URL(location, target), origin, route);
         await upstream.body?.cancel();
         if (!redirected) { res.writeHead(502); res.end('Resource upstream redirect unavailable'); return true; }
         res.writeHead(upstream.status, { Location: redirected }); res.end(); return true;

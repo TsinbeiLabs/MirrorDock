@@ -128,6 +128,37 @@ test('GitHub Raw and crates.io API forward their own credentials without reforma
   assert.deepEqual(requests, [['raw.githubusercontent.com', 'token github-test-token'], ['crates.io', 'cargo-test-token']]);
 });
 
+test('GitHub Gist files and archive downloads use dedicated local routes', async t => {
+  const requests = [];
+  const base = await start(t, async (url, options) => {
+    requests.push([url.origin, url.pathname, options.headers.get('authorization')]);
+    return new Response('archive-or-gist');
+  });
+  const gist = await fetch(base + '/github/gist/user/gist-id/raw/file.txt', { headers: { Authorization: 'Bearer gist-token' } });
+  const archive = await fetch(base + '/github/archive/owner/repo/tar.gz/refs/tags/v1.0.0', { headers: { Authorization: 'Bearer archive-token' } });
+  assert.equal(await gist.text(), 'archive-or-gist');
+  assert.equal(await archive.text(), 'archive-or-gist');
+  assert.deepEqual(requests, [
+    ['https://gist.githubusercontent.com', '/user/gist-id/raw/file.txt', 'Bearer gist-token'],
+    ['https://codeload.github.com', '/owner/repo/tar.gz/refs/tags/v1.0.0', 'Bearer archive-token']
+  ]);
+});
+
+test('GitHub API download redirects stay inside MirrorDock for release assets and archives', async t => {
+  const base = await start(t, async url => {
+    if (url.origin === 'https://api.github.com') {
+      return new Response(null, { status: 302, headers: { Location: url.pathname.includes('/tarball/') ? 'https://codeload.github.com/owner/repo/tar.gz/v1.0.0' : 'https://release-assets.githubusercontent.com/github-production-release-asset/file' } });
+    }
+    throw new Error('Redirect target should not be fetched by the gateway');
+  });
+  const asset = await fetch(base + '/github/api/repos/owner/repo/releases/assets/123', { redirect: 'manual', headers: { Accept: 'application/octet-stream', Authorization: 'Bearer asset-token' } });
+  const archive = await fetch(base + '/github/api/repos/owner/repo/tarball/v1.0.0', { redirect: 'manual', headers: { Authorization: 'Bearer archive-token' } });
+  assert.equal(asset.status, 302);
+  assert.equal(asset.headers.get('location'), base + '/github/assets/github-production-release-asset/file');
+  assert.equal(archive.status, 302);
+  assert.equal(archive.headers.get('location'), base + '/github/archive/owner/repo/tar.gz/v1.0.0');
+});
+
 test('a cross-upstream redirect cannot carry an npm token into another authenticated mirror', async t => {
   const requests = [];
   const base = await start(t, async (url, options) => {
