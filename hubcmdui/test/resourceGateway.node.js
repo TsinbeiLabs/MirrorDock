@@ -159,6 +159,36 @@ test('GitHub API download redirects stay inside MirrorDock for release assets an
   assert.equal(archive.headers.get('location'), base + '/github/archive/owner/repo/tar.gz/v1.0.0');
 });
 
+test('Hugging Face Hub metadata rewrites model file URLs to the local route', async t => {
+  const base = await start(t, async url => {
+    assert.equal(url.origin, 'https://huggingface.co');
+    assert.equal(url.pathname, '/api/models/gpt2');
+    return Response.json({ siblings: [{ rfilename: 'config.json', url: 'https://huggingface.co/gpt2/resolve/main/config.json' }] });
+  });
+  const response = await fetch(base + '/huggingface/api/models/gpt2');
+  assert.deepEqual(await response.json(), { siblings: [{ rfilename: 'config.json', url: base + '/huggingface/gpt2/resolve/main/config.json' }] });
+});
+
+test('Hugging Face Hub redirects large files to a local Xet route and preserves credentials', async t => {
+  const requests = [];
+  const base = await start(t, async (url, options) => {
+    requests.push([url.origin, url.pathname, url.search, options.headers.get('authorization'), options.headers.get('range')]);
+    if (url.origin === 'https://huggingface.co') {
+      return new Response(null, { status: 302, headers: { Location: 'https://us.aws.cdn.hf.co/xet-bridge-us/model/file?signature=abc' } });
+    }
+    return new Response(new Uint8Array([1, 2, 3]), { status: 206, headers: { 'Content-Type': 'application/octet-stream', 'Content-Range': 'bytes 0-2/3' } });
+  });
+  const first = await fetch(base + '/huggingface/gpt2/resolve/main/pytorch_model.bin', { redirect: 'manual', headers: { Authorization: 'Bearer hf-test', Range: 'bytes=0-2' } });
+  assert.equal(first.status, 302);
+  assert.equal(first.headers.get('location'), base + '/huggingface/xet/xet-bridge-us/model/file?signature=abc');
+  const second = await fetch(first.headers.get('location'), { headers: { Authorization: 'Bearer hf-test', Range: 'bytes=0-2' } });
+  assert.equal(second.status, 206);
+  assert.deepEqual(requests, [
+    ['https://huggingface.co', '/gpt2/resolve/main/pytorch_model.bin', '', 'Bearer hf-test', 'bytes=0-2'],
+    ['https://us.aws.cdn.hf.co', '/xet-bridge-us/model/file', '?signature=abc', 'Bearer hf-test', 'bytes=0-2']
+  ]);
+});
+
 test('a cross-upstream redirect cannot carry an npm token into another authenticated mirror', async t => {
   const requests = [];
   const base = await start(t, async (url, options) => {

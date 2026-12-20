@@ -38,6 +38,7 @@ npm run dev:mock
 | 字体 | `/fonts/google/` | Google Fonts CSS 与字体文件 |
 | 前端库 | `/npm/`、`/gh/`、`/ajax/`、`/ajax/libs/`、`/libraries/google/` | 保留 jsDelivr 兼容入口，另提供 cdnjs 与 Google Hosted Libraries |
 | 源码与 API | `/github/raw/`、`/github/api/`、`/github/releases/`、`/github/assets/`、`/github/archive/`、`/github/gist/` | GitHub Raw、API、Release 下载、Release 资产、仓库归档和 Gist 文件 |
+| AI 模型与数据集 | `/huggingface/`、`/huggingface/xet/`、`/huggingface/lfs/`、`/huggingface/cdn/`、`/huggingface/cas/` | Hugging Face Hub、模型与数据集 API、Hub 文件和大文件下载 |
 
 `/gh/` 与 `/npm/` 保留旧兼容路径。资源元数据中的下载地址会改写到同一分类的本地入口，二进制文件保留 Range 与缓存相关响应头。Docker Registry 客户端继续使用独立 Host 的 `/v2/` 协议入口。
 
@@ -51,6 +52,8 @@ cdnjs 目录页支持在浏览器中按名称筛选当前目录的文件和子�
 | `/github/assets/` | 可选的 GitHub `Authorization`。用于 Release 资产的实际文件域名。 |
 | `/github/archive/` | 可选的 GitHub `Authorization`。用于仓库的 tar.gz 和 zip 归档。 |
 | `/github/gist/` | 可选的 GitHub `Authorization`。用于 Gist 返回的原始文件地址。 |
+| `/huggingface/` | 可选的 Hugging Face `Authorization: Bearer <token>`。用于 Hub 文件、模型、数据集、Space 和 API。API 与元数据中的 `huggingface.co` 文件地址会改写到 MirrorDock。 |
+| `/huggingface/xet/`、`/huggingface/lfs/`、`/huggingface/cdn/`、`/huggingface/cas/` | 可选的 Hugging Face `Authorization`。用于 Hub 重定向后的 Xet、LFS、CDN 和 CAS 大文件，支持 Range 下载。 |
 | `/packages/npm/` | 可选的 npm `Authorization`，适用于私有包的元数据和下载。在 `.npmrc` 中将 `_authToken` 绑定到镜像域名的 `/packages/npm/` 路径。 |
 | `/packages/cargo/api/` | 可选的 crates.io `Authorization`。直接使用 crates.io API Token 作为头值，具体权限由 crates.io 校验。 |
 | 独立 Registry Host 的 `/v2/` | 支持客户端显式提供上游接受的 `Authorization`。Bearer Registry 使用从原站取得的 Registry Token。匿名 `/v2/` 探活继续返回 `200`。 |
@@ -58,3 +61,5 @@ cdnjs 目录页支持在浏览器中按名称筛选当前目录的文件和子�
 凭据发往对应入口的固定上游。带凭据的响应使用 `Cache-Control: private, no-store`，Registry 请求也绕过镜像的共享文件缓存。其他开发资源入口提供匿名读取，覆盖公开的包索引、静态文件和 CDN。
 
 Release 资产和归档通常从 GitHub API 的下载接口开始。API 返回的 302 会被改写到 `/github/assets/` 或 `/github/archive/`，直接下载地址也可以分别使用 `/github/releases/` 和 `/github/archive/`。
+
+Hugging Face 模型、数据集和 Space 文件可以把 `https://huggingface.co/` 替换为 MirrorDock 的 `/huggingface/` 路径。例如 `https://mirrors.example.com/huggingface/gpt2/resolve/main/config.json`。大文件的 Xet、LFS、CDN 和 CAS 跳转会继续改写到对应的本地入口。
