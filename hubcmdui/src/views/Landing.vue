@@ -397,6 +397,7 @@ details[open] summary .el-icon { transform: rotate(180deg); }
 .registry-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .registry-tile { display: flex; align-items: center; gap: 12px; background: var(--bg-card); border-radius: 16px; padding: 20px 16px; min-width: 0; }
 .registry-symbol { font-size: 24px; width: 30px; text-align: center; display: inline-grid; place-items: center; }
+html.dark .registry-symbol .fa-github { color: var(--fg); }
 .registry-symbol img { width: 24px; height: 24px; object-fit: contain; }
 .registry-tile > div { min-width: 0; flex: 1; }
 .registry-tile strong { font-size: 13px; font-weight: 500; display: block; }
