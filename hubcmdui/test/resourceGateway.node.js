@@ -43,6 +43,59 @@ test('OpenML metadata leads to a local dataset through both download redirects',
   assert.equal(await file.text(), '@RELATION iris');
 });
 
+test('TensorFlow Hub follows Kaggle to a local signed archive without sharing credentials or caching the URL', async t => {
+  const query = '?X-Goog-Credential=test%2Fscope&X-Goog-Signature=a%2Bb%3D';
+  const base = await start(t, async (url, { headers }) => {
+    assert.equal(headers.get('authorization'), null);
+    assert.equal(headers.get('range'), 'bytes=0-1');
+    if (url.href === 'https://tfhub.dev/google/example/1?tf-hub-format=compressed') {
+      return Response.redirect('https://www.kaggle.com/models/google/example/1?tfhub-redirect=true');
+    }
+    if (url.href === 'https://www.kaggle.com/models/google/example/1?tfhub-redirect=true') {
+      return Response.redirect('https://storage.googleapis.com/kaggle-models-data/12/archive.tar.gz' + query);
+    }
+    assert.equal(url.href, 'https://storage.googleapis.com/kaggle-models-data/12/archive.tar.gz' + query);
+    return new Response(Uint8Array.of(31, 139), { status: 206, headers: { 'Cache-Control': 'public, max-age=600' } });
+  });
+  const options = { redirect: 'manual', headers: { Authorization: 'Bearer test', Range: 'bytes=0-1' } };
+  let response = await fetch(base + '/academic/tfhub/google/example/1?tf-hub-format=compressed', options);
+  for (const path of ['/academic/tfhub/models/google/example/1?tfhub-redirect=true', '/academic/tfhub/files/12/archive.tar.gz' + query]) {
+    assert.equal(response.headers.get('location'), base + path);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    response = await fetch(response.headers.get('location'), options);
+  }
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), Uint8Array.of(31, 139));
+});
+
+test('academic redirects cannot target unrelated storage buckets or a credential-forwarding route', async t => {
+  const base = await start(t, async url => Response.redirect(url.pathname.endsWith('/other')
+    ? 'https://storage.googleapis.com/unrelated/file.zip' : 'https://api.github.com/user'));
+  for (const name of ['other', 'github']) {
+    const response = await fetch(base + '/academic/kaggle/download/' + name, { redirect: 'manual' });
+    assert.equal(response.status, 502);
+    assert.equal(response.headers.get('location'), null);
+  }
+});
+
+test('Julia registry discovery and archive redirects keep the client on the configured package server', async t => {
+  const base = await start(t, async url => {
+    switch (url.href) {
+      case 'https://us-east.pkg.julialang.org/registries': return Response.redirect('https://us-east.pkg.julialang.org/registries.conservative');
+      case 'https://us-east.pkg.julialang.org/registries.conservative': return new Response('/registry/general/hash\n');
+      case 'https://us-east.pkg.julialang.org/registry/general/hash': return Response.redirect('https://storage.julialang.net/registry/general/hash');
+      case 'https://storage.julialang.net/registry/general/hash': return new Response('archive');
+      default: throw new Error('Unexpected Julia URL');
+    }
+  });
+  const server = base + '/packages/julia';
+  const index = await fetch(server + '/registries');
+  const archive = await fetch(server + (await index.text()).trim());
+  assert.equal(archive.url, server + '/storage/registry/general/hash');
+  assert.equal(await archive.text(), 'archive');
+});
+
 test('PyTorch model download keeps its byte range on the R2 hop', async t => {
   const base = await start(t, async (url, { headers }) => {
     assert.equal(headers.get('range'), 'bytes=0-1');

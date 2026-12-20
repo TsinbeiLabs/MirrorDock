@@ -4,7 +4,7 @@
     <div v-if="error" class="resource-error" role="alert">{{ error }}<el-button @click="load">{{ t('common.refresh') }}</el-button></div>
     <el-form v-if="compact && services.length" label-position="top" class="resource-picker">
       <el-form-item :label="t('md3.service')">
-        <el-select :model-value="selected?.id" @update:model-value="id => select(services.find(service => service.id === id))">
+        <el-select filterable :model-value="selected?.id" @update:model-value="id => select(services.find(service => service.id === id))">
           <el-option v-for="service in services" :key="service.id" :label="service.name" :value="service.id" />
         </el-select>
       </el-form-item>
@@ -65,10 +65,15 @@ const usage = computed(() => {
   const base = origin + selected.value.prefix
   switch (selected.value.id) {
     case 'conda': case 'conda-forge': return `conda install --override-channels -c ${base} numpy`
+    case 'julia': return `export JULIA_PKG_SERVER="${base.slice(0, -1)}"`
+    case 'tfhub': return `curl -fSL "${address.value}" -o model.tar.gz`
+    case 'kaggle': if (path.value.replace(/^\/+/, '').startsWith('download/')) return `curl -fSL "${address.value}" -o dataset.zip`
+      return `curl -fSL "${address.value}"`
     case 'cran': return `options(repos = c(CRAN = "${base}"))`
     case 'bioconductor': return `options(repos = c(BioC = "${base}release/bioc", CRAN = "${origin}/packages/cran/"))`
     case 'arxiv': return `curl -fSL "${address.value}" -o paper.pdf`
     case 'arxiv-source': return `curl -fSL "${address.value}" -o source.tar.gz`
+    case 'modelscope': case 'tiktoken': case 'openmmlab': case 'datahub':
     case 'pytorch': case 'pdb-files': case 'alphafold-files': case 'openml-data': return `curl -fSLO "${address.value}"`
     case 'npm-registry': return `registry=${base}\n# ${base.replace(/^https?:/, '')}:_authToken=\${NPM_TOKEN}`
     case 'pypi': return `python -m pip install requests --index-url ${base}simple/`

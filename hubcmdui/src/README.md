@@ -39,6 +39,11 @@ npm run dev:mock
 | 数据与模型 | `/academic/openml/api/`、`/academic/openml/data/`、`/academic/pytorch/models/` | OpenML 数据集和 PyTorch 模型权重 |
 | 生命科学 | `/academic/uniprot/`、`/academic/ncbi-datasets/`、`/academic/pdb/`、`/academic/pdb/files/`、`/academic/alphafold/api/`、`/academic/alphafold/files/` | 公开 API 和结构文件 |
 | 科研软件 | `/packages/conda-forge/`、`/packages/conda/`、`/packages/cran/`、`/packages/bioconductor/` | conda-forge、Anaconda main、CRAN、Bioconductor packages |
+| 作者和文献 | `/academic/orcid/`、`/academic/pmc/`、`/academic/biorxiv/`、`/academic/medrxiv/` | ORCID v3、PMC 引文、bioRxiv 和 medRxiv 的 details API |
+| 项目与数据集 | `/academic/osf/`、`/academic/datahub/`、`/academic/kaggle/` | OSF v2、DataHub Core、Kaggle 公开数据集 API 与下载 |
+| 模型资源 | `/academic/modelscope/models/`、`/academic/modelscope/api/`、`/academic/tfhub/`、`/academic/openmmlab/`、`/academic/tiktoken/`、`/academic/ngc/` | ModelScope 公开模型与文件列表、TensorFlow Hub 压缩包、OpenMMLab、OpenAI 分词编码、NGC 模型元数据 |
+| 数据库 API | `/academic/ena/portal/`、`/academic/ena/browser/`、`/academic/ensembl/`、`/academic/reactome/`、`/academic/string/`、`/academic/gtex/` | ENA、Ensembl、Reactome、STRING、GTEx v2。SRA、GEO 和 PMC 的数据库信息可通过 `/academic/pubmed/einfo.fcgi?db=sra&retmode=json` 查询，替换 `db` 为 `gds` 或 `pmc` 即可。 |
+| Julia Pkg | `/packages/julia/` | 官方美东节点的注册表和软件包，保留 Pkg 协议中的相对路径 |
 | 字体 | `/fonts/google/` | Google Fonts CSS 与字体文件 |
 | 前端库 | `/npm/`、`/gh/`、`/ajax/`、`/ajax/libs/`、`/libraries/google/` | 保留 jsDelivr 兼容入口，另提供 cdnjs 与 Google Hosted Libraries |
 | 源码与 API | `/github/raw/`、`/github/api/`、`/github/releases/`、`/github/assets/`、`/github/archive/`、`/github/gist/` | GitHub Raw、API、Release 下载、Release 资产、仓库归档和 Gist 文件 |
@@ -50,6 +55,9 @@ npm run dev:mock
 
 ```bash
 curl -fSL https://mirrors.example.com/academic/arxiv/pdf/1706.03762 -o paper.pdf
+curl -fSL https://mirrors.example.com/academic/kaggle/download/uciml/iris -o iris.zip
+curl -fSL 'https://mirrors.example.com/academic/tfhub/google/nnlm-en-dim50/2?tf-hub-format=compressed' -o model.tar.gz
+export JULIA_PKG_SERVER=https://mirrors.example.com/packages/julia
 conda install --override-channels -c https://mirrors.example.com/packages/conda-forge/ numpy
 ```
 

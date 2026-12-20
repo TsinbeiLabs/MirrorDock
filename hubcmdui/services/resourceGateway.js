@@ -101,7 +101,7 @@ function localRedirect(parsed, origin, source) {
     return parsed.origin === base.origin && parsed.pathname.startsWith(base.pathname);
   });
   if (!match) return null;
-  if (source.authorization && match.authorization && source.credentialScope !== match.credentialScope) return null;
+  if (match.authorization && source.credentialScope !== match.credentialScope) return null;
   const base = new URL(match.upstream);
   return `${origin}${match.prefix}${parsed.pathname.slice(base.pathname.length)}${parsed.search}${parsed.hash}`;
 }
@@ -163,7 +163,8 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     }
     const authorization = req.headers.authorization?.trim();
     const credential = forwardsAuthorization ? authorization : undefined;
-    const privateResponse = Boolean(credential) || route.authorization === 'required';
+    const signedDownload = route.category === 'academic' && (incoming.searchParams.has('X-Goog-Signature') || incoming.searchParams.has('auth_key'));
+    const privateResponse = Boolean(credential) || route.authorization === 'required' || signedDownload;
     if (forwardsAuthorization) res.setHeader('Vary', 'Authorization');
     if (privateResponse) res.setHeader('Cache-Control', 'private, no-store');
     if (route.authorization === 'required' && !credential) {
@@ -198,6 +199,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
         const redirected = localRedirect(new URL(location, target), origin, route);
         await upstream.body?.cancel();
         if (!redirected) { res.writeHead(502); res.end('Resource upstream redirect unavailable'); return true; }
+        if (route.category === 'academic') res.setHeader('Cache-Control', 'private, no-store');
         res.writeHead(upstream.status, { Location: redirected }); res.end(); return true;
       }
       for (const key of responseHeaders) {
@@ -225,7 +227,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
         const html = directoryPage({ origin, pathname: incoming.pathname, items: Array.isArray(data) ? data : [], sortColumn: ['N', 'S', 'M'].includes(urlSort) ? urlSort : 'N', sortOrder: urlOrder === 'D' ? 'D' : 'A' });
         res.writeHead(upstream.status); res.end(html); return true;
       }
-      if (forwardsAuthorization || type === 'text/html') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
+      if (forwardsAuthorization || route.category === 'academic' || type === 'text/html') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
       const rewrite = req.method === 'GET' && upstream.status === 200 && route.rewriteTypes.includes(type);
       if (rewrite) {
         const text = rewriteMetadata(await readMetadata(upstream.body), origin, route);
