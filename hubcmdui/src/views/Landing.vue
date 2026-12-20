@@ -85,7 +85,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Box, Search, Position, Monitor, CopyDocument, ArrowRight, ArrowLeft, ArrowDown, Moon, Sunny, Setting, CircleCheck, Star, Download, TopRight, Top } from '@element-plus/icons-vue'
 import { marked } from 'marked'
-import { getConfig, getEnabledRegistryConfigs, getMenuItems, getSiteInfo, getLandingVisible, searchAllRegistries, searchRegistry, getImageTags } from '../services'
+import { getConfig, getEnabledRegistryConfigs, getGoConfig, getMenuItems, getSiteInfo, getLandingVisible, searchAllRegistries, searchRegistry, getImageTags } from '../services'
 import { sanitizeHtml } from '../lib/safeHtml'
 import { useTheme } from '../composables/useTheme'
 import LangSwitch from '../components/LangSwitch.vue'
@@ -147,6 +147,12 @@ function detectImage(image) {
   return { registryId: 'docker-hub', path: image.includes('/') ? image : `library/${image}` }
 }
 function normalizeProxyHost(url) { return (url || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '') }
+function liveProxyHost(config, registryId) {
+  const name = registryId === 'docker-hub' ? 'dockerhub' : registryId
+  const registry = config?.registries?.find(item => item?.name === name)
+  const upstream = (() => { try { return new URL(registry?.upstream || '').hostname.toLowerCase() } catch { return '' } })()
+  return (registry?.hosts || []).map(normalizeProxyHost).find(host => host && host !== upstream && !host.endsWith('.your_domain_name')) || ''
+}
 function resolveUpstreamPull(id, imagePath, pullCommand) {
   if (pullCommand) return pullCommand
   if (id === 'docker-hub') return imagePath
@@ -271,10 +277,19 @@ function onScroll() { showBackTop.value = window.scrollY > 400 }
 function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 onMounted(async () => {
   window.addEventListener('scroll', onScroll, { passive: true })
-  const [visibility, config, registry, menu, site] = await Promise.allSettled([getLandingVisible(), getConfig(), getEnabledRegistryConfigs(), getMenuItems(), getSiteInfo()])
+  const [visibility, config, registry, liveProxy, menu, site] = await Promise.allSettled([getLandingVisible(), getConfig(), getEnabledRegistryConfigs(), getGoConfig(), getMenuItems(), getSiteInfo()])
   visible.value = visibility.status === 'fulfilled' ? !!visibility.value?.visible : true
   if (config.status === 'fulfilled' && config.value?.logo) logo.value = config.value.logo
-  if (registry.status === 'fulfilled') registries.value = registry.value.filter(r => r.registryId).map(r => ({ ...r, id: r.registryId, proxyUrl: r.proxyUrl || '', icon: r.icon || registryBrand(r.registryId).icon, color: r.color || registryBrand(r.registryId).color }))
+  if (registry.status === 'fulfilled') {
+    const liveConfig = liveProxy.status === 'fulfilled' ? liveProxy.value : null
+    registries.value = registry.value.filter(r => r.registryId).map(r => ({
+      ...r,
+      id: r.registryId,
+      proxyUrl: liveProxyHost(liveConfig, r.registryId) || r.proxyUrl || '',
+      icon: r.icon || registryBrand(r.registryId).icon,
+      color: r.color || registryBrand(r.registryId).color
+    }))
+  }
   if (menu.status === 'fulfilled') menuItems.value = menu.value
   if (site.status === 'fulfilled') {
     if (site.value?.githubUrl) githubUrl.value = site.value.githubUrl
