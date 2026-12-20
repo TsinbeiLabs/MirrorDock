@@ -35,12 +35,23 @@ npm run dev:mock
 | --- | --- | --- |
 | 容器镜像 | 独立 Registry Host 下的 `/v2/` | Docker Hub、GHCR、GCR、Quay、Kubernetes、MCR、Elastic、NVIDIA NGC |
 | 软件包 | `/packages/npm/`、`/packages/pypi/`、`/packages/maven/`、`/packages/go/`、`/packages/cargo/` | npm、PyPI、Maven Central、Go Modules、Cargo |
+| 论文和元数据 | `/academic/arxiv/pdf/`、`/academic/arxiv/src/`、`/academic/arxiv/api/`、`/academic/openalex/`、`/academic/crossref/`、`/academic/pubmed/`、`/academic/europe-pmc/`、`/academic/datacite/`、`/academic/ror/` | arXiv 论文、源码、检索与公共学术 API |
+| 数据与模型 | `/academic/openml/api/`、`/academic/openml/data/`、`/academic/pytorch/models/` | OpenML 数据集和 PyTorch 模型权重 |
+| 生命科学 | `/academic/uniprot/`、`/academic/ncbi-datasets/`、`/academic/pdb/`、`/academic/pdb/files/`、`/academic/alphafold/api/`、`/academic/alphafold/files/` | 公开 API 和结构文件 |
+| 科研软件 | `/packages/conda-forge/`、`/packages/conda/`、`/packages/cran/`、`/packages/bioconductor/` | conda-forge、Anaconda main、CRAN、Bioconductor packages |
 | 字体 | `/fonts/google/` | Google Fonts CSS 与字体文件 |
 | 前端库 | `/npm/`、`/gh/`、`/ajax/`、`/ajax/libs/`、`/libraries/google/` | 保留 jsDelivr 兼容入口，另提供 cdnjs 与 Google Hosted Libraries |
 | 源码与 API | `/github/raw/`、`/github/api/`、`/github/releases/`、`/github/assets/`、`/github/archive/`、`/github/gist/` | GitHub Raw、API、Release 下载、Release 资产、仓库归档和 Gist 文件 |
 | AI 模型与数据集 | `/huggingface/`、`/huggingface/xet/`、`/huggingface/lfs/`、`/huggingface/cdn/`、`/huggingface/cas/` | Hugging Face Hub、模型与数据集 API、Hub 文件和大文件下载 |
 
 `/gh/` 与 `/npm/` 保留旧兼容路径。资源元数据中的下载地址会改写到同一分类的本地入口，二进制文件保留 Range 与缓存相关响应头。Docker Registry 客户端继续使用独立 Host 的 `/v2/` 协议入口。
+
+学术入口供匿名只读访问，受各上游的许可和限流规则约束。请勿在 URL 中填写密钥。OpenML 与 AlphaFold 的 JSON 文件链接会指向本地下载入口。软件包索引和文件按原始内容传输。
+
+```bash
+curl -fSL https://mirrors.example.com/academic/arxiv/pdf/1706.03762 -o paper.pdf
+conda install --override-channels -c https://mirrors.example.com/packages/conda-forge/ numpy
+```
 
 cdnjs 目录页支持在浏览器中按名称筛选当前目录的文件和子目录。`/ajax` 和 `/ajax/libs` 会跳转至对应的带斜杠地址。
 

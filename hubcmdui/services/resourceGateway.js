@@ -106,10 +106,14 @@ function localRedirect(parsed, origin, source) {
   return `${origin}${match.prefix}${parsed.pathname.slice(base.pathname.length)}${parsed.search}${parsed.hash}`;
 }
 
-function rewriteMetadata(text, origin) {
+function rewriteMetadata(text, origin, source) {
   // Match only catalogued URL bases; never accept a host supplied in a query string.
   const byUpstream = [...catalog].sort((a, b) => b.upstream.length - a.upstream.length);
   for (const route of byUpstream) {
+    // Keep research identifiers and citations intact. Only localize file links.
+    if (source.category === 'academic' || route.category === 'academic') {
+      if (source.category !== route.category || !route.id.startsWith(source.id + '-')) continue;
+    }
     if (route.rewriteMetadata === false) continue;
     const local = origin + route.prefix;
     text = text.replaceAll(route.upstream, local);
@@ -171,6 +175,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) { res.writeHead(400); res.end('Invalid resource path'); return true; }
     const headers = new Headers({ 'accept-encoding': 'identity' });
     for (const key of requestHeaders) if (req.headers[key]) headers.set(key, req.headers[key]);
+    if (route.category === 'academic') headers.set('user-agent', 'MirrorDock/1.0');
     const directoryRequest = route.directory && incoming.pathname.endsWith('/');
     if (directoryRequest) {
       headers.delete('if-none-match');
@@ -221,7 +226,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
       if (forwardsAuthorization || type === 'text/html') res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
       const rewrite = req.method === 'GET' && upstream.status === 200 && route.rewriteTypes.includes(type);
       if (rewrite) {
-        const text = rewriteMetadata(await readMetadata(upstream.body), origin);
+        const text = rewriteMetadata(await readMetadata(upstream.body), origin, route);
         res.removeHeader('ETag');
         res.setHeader('Content-Type', `${type}; charset=utf-8`);
         res.writeHead(upstream.status); res.end(text);

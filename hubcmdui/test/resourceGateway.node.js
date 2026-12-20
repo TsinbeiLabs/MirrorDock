@@ -15,6 +15,46 @@ async function start(t, upstreamFetch) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
+test('academic queries retain their parameters and bibliographic identifiers without sending credentials', async t => {
+  const base = await start(t, async (url, { headers }) => {
+    assert.equal(url.href, 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=25760099&retmode=json');
+    assert.equal(headers.has('authorization'), false);
+    return Response.json({ url: 'https://arxiv.org/pdf/1706.03762' });
+  });
+  const response = await fetch(base + '/academic/pubmed/esummary.fcgi?db=pubmed&id=25760099&retmode=json', { headers: { Authorization: 'Bearer test' } });
+  assert.deepEqual(await response.json(), { url: 'https://arxiv.org/pdf/1706.03762' });
+});
+
+test('OpenML metadata leads to a local dataset through both download redirects', async t => {
+  const base = await start(t, async url => {
+    switch (url.href) {
+      case 'https://www.openml.org/api/v1/json/data/61': return Response.json({ url: 'https://openml.org/data/v1/download/61/iris.arff' });
+      case 'https://openml.org/data/v1/download/61/iris.arff': return Response.redirect('https://www.openml.org/data/v1/download/61/iris.arff', 301);
+      case 'https://www.openml.org/data/v1/download/61/iris.arff': return Response.redirect('https://www.openml.org/s3/datasets/0000/0061/dataset_61.arff');
+      case 'https://www.openml.org/s3/datasets/0000/0061/dataset_61.arff': return new Response('@RELATION iris');
+      default: throw new Error('Unexpected OpenML URL');
+    }
+  });
+  const data = await (await fetch(base + '/academic/openml/api/v1/json/data/61')).json();
+  assert.equal(data.url, base + '/academic/openml/data/v1/download/61/iris.arff');
+  const file = await fetch(data.url);
+  assert.equal(new URL(file.url).origin, base);
+  assert.equal(await file.text(), '@RELATION iris');
+});
+
+test('PyTorch model download keeps its byte range on the R2 hop', async t => {
+  const base = await start(t, async (url, { headers }) => {
+    assert.equal(headers.get('range'), 'bytes=0-1');
+    if (url.host === 'download.pytorch.org') return Response.redirect('https://download-r2.pytorch.org/models/test.pth', 301);
+    assert.equal(url.href, 'https://download-r2.pytorch.org/models/test.pth');
+    return new Response('PK', { status: 206, headers: { 'Content-Range': 'bytes 0-1/100' } });
+  });
+  const file = await fetch(base + '/academic/pytorch/models/test.pth', { headers: { Range: 'bytes=0-1' } });
+  assert.equal(file.status, 206);
+  assert.equal(file.headers.get('content-range'), 'bytes 0-1/100');
+  assert.equal(await file.text(), 'PK');
+});
+
 test('Google Fonts CSS rewrites file URLs and preserves query/user agent without credentials', async t => {
   let target;
   let headers;

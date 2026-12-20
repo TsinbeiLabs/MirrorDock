@@ -2,8 +2,8 @@
 export default {
   notFound: { title: 'Page not found', description: 'Check the address or browse the resource catalog for a mirror.', home: 'Back to home', resources: 'Browse resource catalog' },
   resources: {
-    title: 'Developer resource proxy', subtitle: 'Container images, packages, fonts and frontend dependencies.',
-    categories: { containers: 'Container images', packages: 'Packages', fonts: 'Fonts', libraries: 'Frontend libraries', source: 'Source and APIs', avatars: 'Avatars and icons' },
+    title: 'Developer resource proxy', subtitle: 'Container images, packages, research resources, fonts and frontend dependencies.',
+    categories: { containers: 'Container images', packages: 'Packages', academic: 'Research', fonts: 'Fonts', libraries: 'Frontend libraries', source: 'Source and APIs', avatars: 'Avatars and icons' },
     path: 'Resource path', address: 'Proxy URL', usage: 'Client configuration',
     readOnly: 'Read and download only.',
     authRequired: 'Send your GitHub token in the Authorization header.',

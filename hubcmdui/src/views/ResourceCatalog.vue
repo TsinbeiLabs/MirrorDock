@@ -47,8 +47,8 @@ const loading = ref(false)
 const error = ref('')
 const selected = ref(null)
 const path = ref('')
-const icons = { packages: Box, fonts: Reading, libraries: Collection, source: Document, avatars: User }
-const elementIcons = { 'el-box': Box, 'el-connection': Connection, 'el-lightning': Lightning, 'el-cpu': Cpu, 'el-user': User, 'el-cloudy': Cloudy }
+const icons = { packages: Box, academic: Reading, fonts: Reading, libraries: Collection, source: Document, avatars: User }
+const elementIcons = { 'el-reading': Reading, 'el-box': Box, 'el-connection': Connection, 'el-lightning': Lightning, 'el-cpu': Cpu, 'el-user': User, 'el-cloudy': Cloudy }
 function isElementIcon(icon) { return Boolean(elementIcons[icon]) }
 function isImageIcon(icon) { return typeof icon === 'string' && icon.startsWith('/') }
 function elementIcon(icon) { return elementIcons[icon] || Box }
@@ -61,6 +61,12 @@ const usage = computed(() => {
   if (!selected.value) return ''
   const base = origin + selected.value.prefix
   switch (selected.value.id) {
+    case 'conda': case 'conda-forge': return `conda install --override-channels -c ${base} numpy`
+    case 'cran': return `options(repos = c(CRAN = "${base}"))`
+    case 'bioconductor': return `options(repos = c(BioC = "${base}release/bioc", CRAN = "${origin}/packages/cran/"))`
+    case 'arxiv': return `curl -fSL "${address.value}" -o paper.pdf`
+    case 'arxiv-source': return `curl -fSL "${address.value}" -o source.tar.gz`
+    case 'pytorch': case 'pdb-files': case 'alphafold-files': case 'openml-data': return `curl -fSLO "${address.value}"`
     case 'npm-registry': return `registry=${base}\n# ${base.replace(/^https?:/, '')}:_authToken=\${NPM_TOKEN}`
     case 'pypi': return `python -m pip install requests --index-url ${base}simple/`
     case 'go-modules': return `go env -w GOPROXY=${base},direct`
@@ -94,6 +100,7 @@ onMounted(load)
 .resource-category-nav button { border: 1px solid var(--border); border-radius: 999px; padding: 10px 20px; background: transparent; color: var(--fg-2); }
 .resource-category-nav button.active { background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: transparent; }
 .resource-services { display: flex; flex-direction: column; gap: 8px; min-height: 100px; }
+@media (min-width: 751px) { .resource-services { max-height: 72vh; overflow-y: auto; } }
 .service-item { display: flex; gap: 14px; align-items: center; width: 100%; border: 0; background: var(--bg-card); padding: 20px; border-radius: 16px; text-align: left; color: var(--fg-2); }
 .service-item.selected { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .service-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: var(--bg-card-2); color: var(--md-primary); font-size: 20px; flex-shrink: 0; }

@@ -2,8 +2,8 @@
 export default {
   notFound: { title: '找不到這個頁面', description: '請檢查網址，或前往資源目錄查找鏡像入口。', home: '返回首頁', resources: '瀏覽資源目錄' },
   resources: {
-    title: '開發資源加速', subtitle: '容器映像、套件、字型與前端依賴。',
-    categories: { containers: '容器映像', packages: '套件', fonts: '字型', libraries: '前端程式庫', source: '原始碼與 API', avatars: '頭像與圖示' },
+    title: '開發資源加速', subtitle: '容器映像、套件、學術資源、字型與前端依賴。',
+    categories: { containers: '容器映像', packages: '套件', academic: '學術研究', fonts: '字型', libraries: '前端程式庫', source: '原始碼與 API', avatars: '頭像與圖示' },
     path: '資源路徑', address: '代理位址', usage: '使用設定',
     readOnly: '僅支援讀取和下載。',
     authRequired: '請在 Authorization 請求標頭中提供你的 GitHub Token。',

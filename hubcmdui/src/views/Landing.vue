@@ -17,7 +17,7 @@
 
     <main class="public-main">
       <div class="page-heading"><h1>{{ t('resources.title') }}</h1><p>{{ t('resources.subtitle') }}</p></div>
-      <nav class="category-nav" :aria-label="t('resources.title')"><button v-for="key in ['containers', 'packages', 'fonts', 'libraries', 'source', 'avatars']" :key="key" :class="{ active: section === key }" @click="section = key">{{ t('resources.categories.' + key) }}</button></nav>
+      <nav class="category-nav" :aria-label="t('resources.title')"><button v-for="key in ['containers', 'packages', 'academic', 'fonts', 'libraries', 'source', 'avatars']" :key="key" :class="{ active: section === key }" @click="section = key">{{ t('resources.categories.' + key) }}</button></nav>
       <template v-if="section === 'containers'">
       <nav class="primary-tabs" :aria-label="t('md3.publicSite')">
         <button v-for="item in tabs" :key="item.id" :class="{ active: tab === item.id }" :aria-current="tab === item.id ? 'page' : undefined" @click="tab = item.id"><el-icon><component :is="item.icon" /></el-icon>{{ item.label }}</button>
