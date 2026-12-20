@@ -28,7 +28,7 @@ test('academic queries retain their parameters and bibliographic identifiers wit
 test('OpenML metadata leads to a local dataset through both download redirects', async t => {
   const base = await start(t, async url => {
     switch (url.href) {
-      case 'https://www.openml.org/api/v1/json/data/61': return Response.json({ url: 'https://openml.org/data/v1/download/61/iris.arff' });
+      case 'https://www.openml.org/api/v1/json/data/61': return new Response(String.raw`{"url":"https:\/\/openml.org\/data\/v1\/download\/61\/iris.arff","parquet_url":"https:\/\/data.openml.org\/datasets\/0000\/0061\/dataset_61.pq"}`, { headers: { 'Content-Type': 'application/json' } });
       case 'https://openml.org/data/v1/download/61/iris.arff': return Response.redirect('https://www.openml.org/data/v1/download/61/iris.arff', 301);
       case 'https://www.openml.org/data/v1/download/61/iris.arff': return Response.redirect('https://www.openml.org/s3/datasets/0000/0061/dataset_61.arff');
       case 'https://www.openml.org/s3/datasets/0000/0061/dataset_61.arff': return new Response('@RELATION iris');
@@ -37,6 +37,7 @@ test('OpenML metadata leads to a local dataset through both download redirects',
   });
   const data = await (await fetch(base + '/academic/openml/api/v1/json/data/61')).json();
   assert.equal(data.url, base + '/academic/openml/data/v1/download/61/iris.arff');
+  assert.equal(data.parquet_url, base + '/academic/openml/parquet/0000/0061/dataset_61.pq');
   const file = await fetch(data.url);
   assert.equal(new URL(file.url).origin, base);
   assert.equal(await file.text(), '@RELATION iris');

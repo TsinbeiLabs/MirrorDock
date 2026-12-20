@@ -1,5 +1,5 @@
 <template>
-  <div class="resource-directory" :class="{ 'compact-catalog': compact }">
+  <div ref="directory" class="resource-directory" :class="{ 'compact-catalog': compact }">
     <nav v-if="!category" class="resource-category-nav" :aria-label="t('resources.title')"><button v-for="key in Object.keys(icons)" :key="key" :class="{ active: localCategory === key }" @click="localCategory = key">{{ t('resources.categories.' + key) }}</button></nav>
     <div v-if="error" class="resource-error" role="alert">{{ error }}<el-button @click="load">{{ t('common.refresh') }}</el-button></div>
     <el-form v-if="compact && services.length" label-position="top" class="resource-picker">
@@ -31,15 +31,18 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { Box, Reading, Document, User, Collection, ArrowRight, CopyDocument, Connection, Lightning, Cpu, Cloudy } from '@element-plus/icons-vue'
 import { getResourceCatalog } from '../services'
-import { useCompactAdminLayout } from '../composables/useAdminLayout'
 
 const props = defineProps({ category: { type: String, default: '' } })
-const compact = useCompactAdminLayout(680)
+const directory = ref(null)
+const compact = ref(false)
+const observer = new ResizeObserver(([entry]) => { compact.value = entry.contentRect.width < 680 })
+onMounted(() => observer.observe(directory.value))
+onUnmounted(() => observer.disconnect())
 const localCategory = ref('packages')
 const { t } = useI18n()
 const catalog = ref([])

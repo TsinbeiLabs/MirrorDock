@@ -113,6 +113,8 @@ function rewriteMetadata(text, origin, source) {
     // Keep research identifiers and citations intact. Only localize file links.
     if (source.category === 'academic' || route.category === 'academic') {
       if (source.category !== route.category || !route.id.startsWith(source.id + '-')) continue;
+      // OpenML serializes URLs with escaped slashes. Preserve all other JSON bytes.
+      text = text.replaceAll(route.upstream.replaceAll('/', '\\/'), origin + route.prefix);
     }
     if (route.rewriteMetadata === false) continue;
     const local = origin + route.prefix;
@@ -175,7 +177,7 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) { res.writeHead(400); res.end('Invalid resource path'); return true; }
     const headers = new Headers({ 'accept-encoding': 'identity' });
     for (const key of requestHeaders) if (req.headers[key]) headers.set(key, req.headers[key]);
-    if (route.category === 'academic') headers.set('user-agent', 'MirrorDock/1.0');
+    if (route.category === 'academic' || route.id === 'bioconductor') headers.set('user-agent', 'MirrorDock/1.0');
     const directoryRequest = route.directory && incoming.pathname.endsWith('/');
     if (directoryRequest) {
       headers.delete('if-none-match');
