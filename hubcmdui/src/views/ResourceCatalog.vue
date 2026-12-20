@@ -2,19 +2,23 @@
   <div ref="directory" class="resource-directory" :class="{ 'compact-catalog': compact }">
     <nav v-if="!category" class="resource-category-nav" :aria-label="t('resources.title')"><button v-for="key in Object.keys(icons)" :key="key" :class="{ active: localCategory === key }" @click="localCategory = key">{{ t('resources.categories.' + key) }}</button></nav>
     <div v-if="error" class="resource-error" role="alert">{{ error }}<el-button @click="load">{{ t('common.refresh') }}</el-button></div>
-    <el-form v-if="compact && services.length" label-position="top" class="resource-picker">
+    <el-form v-if="compact && services.length" label-position="top" class="resource-picker" @submit.prevent>
       <el-form-item :label="t('md3.service')">
-        <el-select filterable :model-value="selected?.id" @update:model-value="id => select(services.find(service => service.id === id))">
+        <el-select filterable default-first-option :model-value="selected?.id" @update:model-value="id => select(services.find(service => service.id === id))">
           <el-option v-for="service in services" :key="service.id" :label="service.name" :value="service.id" />
         </el-select>
       </el-form-item>
     </el-form>
-    <div v-else class="resource-services" v-loading="loading">
-      <button v-for="service in services" :key="service.id" class="service-item" :class="{ selected: selected?.id === service.id }" @click="select(service)">
+    <div v-else v-loading="loading" class="service-browser">
+      <el-input v-if="services.length > 1" v-model="query" clearable :prefix-icon="Search" :placeholder="t('resources.searchService')" :aria-label="t('resources.searchService')" @keydown.esc="query = ''" @keydown.enter="!$event.isComposing && matches.length && select(matches[0])" />
+      <div class="resource-services" :key="query + (category || localCategory)">
+      <p v-if="services.length && !matches.length" role="status" class="resource-note">{{ t('resources.noService') }}</p>
+      <button v-for="service in matches" :key="service.id" class="service-item" :aria-pressed="selected?.id === service.id" :class="{ selected: selected?.id === service.id }" @click="select(service)">
          <span class="service-icon"><span v-if="isImageIcon(service.icon)" class="service-icon-image" role="img" :aria-label="`${service.name} logo`" :style="{ maskImage: `url(${service.icon})`, WebkitMaskImage: `url(${service.icon})` }"></span><el-icon v-else-if="isElementIcon(service.icon)"><component :is="elementIcon(service.icon)" /></el-icon><i v-else-if="service.icon" :class="service.icon" aria-hidden="true"></i><el-icon v-else><component :is="icons[service.category]" /></el-icon></span>
         <span class="service-text"><strong>{{ service.name }}</strong><code>{{ service.prefix }}</code></span>
         <el-icon><ArrowRight /></el-icon>
       </button>
+      </div>
     </div>
     <section v-if="selected" class="resource-detail">
         <div class="detail-header"><span class="service-icon"><span v-if="isImageIcon(selected.icon)" class="service-icon-image" role="img" :aria-label="`${selected.name} logo`" :style="{ maskImage: `url(${selected.icon})`, WebkitMaskImage: `url(${selected.icon})` }"></span><el-icon v-else-if="isElementIcon(selected.icon)"><component :is="elementIcon(selected.icon)" /></el-icon><i v-else-if="selected.icon" :class="selected.icon" aria-hidden="true"></i><el-icon v-else><component :is="icons[selected.category]" /></el-icon></span><div><h2>{{ selected.name }}</h2><span>{{ upstreamHost }}</span></div></div>
@@ -34,7 +38,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Box, Reading, Document, User, Collection, ArrowRight, CopyDocument, Connection, Lightning, Cpu, Cloudy } from '@element-plus/icons-vue'
+import { Box, Reading, Document, User, Collection, ArrowRight, CopyDocument, Connection, Lightning, Cpu, Cloudy, Search } from '@element-plus/icons-vue'
 import { getResourceCatalog } from '../services'
 
 const props = defineProps({ category: { type: String, default: '' } })
@@ -56,6 +60,12 @@ function isElementIcon(icon) { return Boolean(elementIcons[icon]) }
 function isImageIcon(icon) { return typeof icon === 'string' && icon.startsWith('/') }
 function elementIcon(icon) { return elementIcons[icon] || Box }
 const services = computed(() => catalog.value.filter(service => !service.parent && service.category === (props.category || localCategory.value)))
+const query = ref('')
+const matches = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  return services.value.filter(service => `${service.name} ${service.prefix}`.toLowerCase().includes(term))
+})
+watch([services, compact], () => { query.value = '' })
 const upstreamHost = computed(() => selected.value ? new URL(selected.value.upstream).host : '')
 const children = computed(() => catalog.value.filter(service => service.parent === selected.value?.id))
 const origin = window.location.origin
@@ -86,7 +96,11 @@ const usage = computed(() => {
     default: return `curl -fSL "${address.value}"`
   }
 })
-function select(service) { selected.value = service; path.value = service.example }
+function select(service) {
+  if (selected.value === service) return
+  selected.value = service
+  path.value = service.example
+}
 watch(services, value => { if (value.length) select(value[0]); else selected.value = null })
 async function load() {
   loading.value = true
@@ -107,19 +121,23 @@ onMounted(load)
 .resource-category-nav { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
 .resource-category-nav button { border: 1px solid var(--border); border-radius: 999px; padding: 10px 20px; background: transparent; color: var(--fg-2); }
 .resource-category-nav button.active { background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: transparent; }
-.resource-services { display: flex; flex-direction: column; gap: 8px; min-height: 100px; }
-@media (min-width: 751px) { .resource-services { max-height: 72vh; overflow-y: auto; } }
+.service-browser { display: grid; gap: 12px; min-width: 0; }
+.resource-services { display: flex; flex-direction: column; gap: 8px; min-height: 100px; max-height: 66vh; overflow-y: auto; }
+.service-item:focus-visible { outline-offset: -3px; }
+.service-item:hover:not(.selected) { background: var(--bg-card-2); }
 .service-item { display: flex; gap: 14px; align-items: center; width: 100%; border: 0; background: var(--bg-card); padding: 20px; border-radius: 16px; text-align: left; color: var(--fg-2); }
 .service-item.selected { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .service-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: var(--bg-card-2); color: var(--md-primary); font-size: 20px; flex-shrink: 0; }
 .service-icon-image { width: 25px; height: 25px; display: block; background: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain; }
-.service-text { flex: 1; min-width: 0; }
+.service-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .service-text strong { display: block; font-weight: 500; font-size: 14px; }
 .service-text code { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; overflow-wrap: anywhere; }
 .resource-detail { background: var(--bg-card); border-radius: 24px; padding: 28px; }
 .detail-header { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
 .detail-header h2 { margin: 0 0 5px; font-size: 22px; font-weight: 500; }
-.detail-header span { color: var(--muted); font-size: 12px; }
+.detail-header > div > span { color: var(--muted); font-size: 12px; }
+.detail-header, .resource-routes { overflow-wrap: anywhere; }
+.compact-catalog .output-heading .el-button { min-height: 44px; }
 .resource-routes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
 .resource-routes code { font-size: 11px; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 5px 8px; }
 .resource-output { padding: 18px; background: var(--bg-card-2); border-radius: 12px; margin-top: 16px; overflow-wrap: anywhere; }

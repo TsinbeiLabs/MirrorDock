@@ -4,20 +4,20 @@
       <router-link to="/" class="brand"><img :src="logo" alt="MirrorDock" @error="logo = defaultLogo" /><span>MirrorDock</span></router-link>
       <div class="header-actions">
         <span v-if="isPreview" class="preview-chip">{{ t('md3.preview') }}</span>
-        <el-dropdown v-if="menuItems.length" trigger="click"><button class="text-button">{{ t('md3.menu') }}<el-icon><ArrowDown /></el-icon></button>
+        <el-dropdown v-if="menuItems.length" trigger="click"><button class="text-button public-menu" :aria-label="t('md3.menu')"><el-icon class="menu-symbol"><Operation /></el-icon><span>{{ t('md3.menu') }}</span><el-icon class="menu-caret"><ArrowDown /></el-icon></button>
           <template #dropdown><el-dropdown-menu><el-dropdown-item v-for="m in menuItems" :key="m.link"><a :href="m.link" :target="m.newTab ? '_blank' : '_self'" rel="noopener noreferrer">{{ m.text }}</a></el-dropdown-item></el-dropdown-menu></template>
         </el-dropdown>
         <LangSwitch />
         <el-dropdown trigger="click" @command="setMode"><button class="icon-button" :aria-label="t('layout.themeAuto')"><el-icon><Moon v-if="effective === 'dark'" /><Sunny v-else /></el-icon></button>
           <template #dropdown><el-dropdown-menu><el-dropdown-item command="light">{{ t('layout.themeLight') }}</el-dropdown-item><el-dropdown-item command="dark">{{ t('layout.themeDark') }}</el-dropdown-item><el-dropdown-item command="auto">{{ t('layout.themeAuto') }}</el-dropdown-item></el-dropdown-menu></template>
         </el-dropdown>
-        <router-link to="/admin" class="console-link"><el-icon><Setting /></el-icon>{{ t('md3.workspace') }}</router-link>
+        <router-link to="/admin" class="console-link" :aria-label="t('md3.workspace')"><el-icon><Setting /></el-icon><span>{{ t('md3.workspace') }}</span></router-link>
       </div>
     </header>
 
     <main class="public-main">
       <div class="page-heading"><h1>{{ t('resources.title') }}</h1><p>{{ t('resources.subtitle') }}</p></div>
-      <nav class="category-nav" :aria-label="t('resources.title')"><button v-for="key in ['containers', 'packages', 'academic', 'fonts', 'libraries', 'source', 'avatars']" :key="key" :class="{ active: section === key }" @click="section = key">{{ t('resources.categories.' + key) }}</button></nav>
+      <nav class="category-nav" :aria-label="t('resources.title')"><button v-for="key in ['containers', 'packages', 'academic', 'fonts', 'libraries', 'source', 'avatars']" :key="key" :aria-pressed="section === key" :class="{ active: section === key }" @click="section = key">{{ t('resources.categories.' + key) }}</button></nav>
       <template v-if="section === 'containers'">
       <nav class="primary-tabs" :aria-label="t('md3.publicSite')">
         <button v-for="item in tabs" :key="item.id" :class="{ active: tab === item.id }" :aria-current="tab === item.id ? 'page' : undefined" @click="tab = item.id"><el-icon><component :is="item.icon" /></el-icon>{{ item.label }}</button>
@@ -65,8 +65,26 @@
             <el-alert v-else-if="tagView.metadataFailed" :title="t('landing.tagsDegradedPartial', { count: tagView.metadataFailed })" type="warning" :closable="false" />
             <div v-if="tagView.error" class="error-message" role="alert">{{ tagView.error }}<el-button @click="loadTagsPage(tagView.page)">{{ t('landing.reload') }}</el-button></div>
             <el-input v-model="tagFilter" :aria-label="t('landing.searchTagPlaceholder')" :placeholder="t('landing.searchTagPlaceholder')" :prefix-icon="Search" clearable class="tag-filter" />
+            <template v-if="compactTags">
+              <ul v-if="filteredTags.length" class="admin-records tag-cards">
+                <li v-for="row in filteredTags" :key="tagNameOf(row)" class="admin-record">
+                  <div class="admin-record-head">
+                    <strong>{{ tagNameOf(row) }}</strong>
+                    <el-button type="primary" plain @click="useTag(row)">{{ t('common.use') }}</el-button>
+                  </div>
+                  <span v-for="arch in tagArchitectures(row)" :key="arch" class="arch-chip">{{ arch }}</span>
+                  <dl class="admin-record-fields">
+                    <div><dt>{{ t('landing.thSize') }}</dt><dd>{{ formatBytes(row.size) }}</dd></div>
+                    <div><dt>{{ t('landing.thUpdateTime') }}</dt><dd>{{ row.lastUpdated ? new Date(row.lastUpdated).toLocaleDateString() : '—' }}</dd></div>
+                  </dl>
+                </li>
+              </ul>
+              <el-empty v-else-if="!tagView.loading && !tagView.error" :image-size="60" />
+            </template>
+            <template v-else>
             <el-table :data="filteredTags"><el-table-column label="Tag" min-width="160"><template #default="{ row }"><strong>{{ tagNameOf(row) }}</strong></template></el-table-column><el-table-column label="OS / ARCH" min-width="220"><template #default="{ row }"><span v-if="!tagArchitectures(row).length">{{ t('landing.unknown') }}</span><span v-for="arch in tagArchitectures(row).slice(0, expandedArch[tagNameOf(row)] ? undefined : 3)" :key="arch" class="arch-chip">{{ arch }}</span><button v-if="tagArchitectures(row).length > 3" class="text-button" @click="expandedArch[tagNameOf(row)] = !expandedArch[tagNameOf(row)]">{{ expandedArch[tagNameOf(row)] ? t('landing.collapse') : '+' + (tagArchitectures(row).length - 3) }}</button></template></el-table-column><el-table-column :label="t('landing.thSize')" min-width="100"><template #default="{ row }">{{ formatBytes(row.size) }}</template></el-table-column><el-table-column :label="t('landing.thUpdateTime')" min-width="140"><template #default="{ row }">{{ row.lastUpdated ? new Date(row.lastUpdated).toLocaleDateString() : '—' }}</template></el-table-column><el-table-column :label="t('common.actions')" width="100"><template #default="{ row }"><el-button type="primary" plain size="small" @click="useTag(row)">{{ t('common.use') }}</el-button></template></el-table-column></el-table>
-            <div class="pager"><el-button :disabled="tagView.page <= 1" @click="loadTagsPage(tagView.page - 1)">{{ t('landing.prevPage') }}</el-button><span>{{ tagView.page }} / {{ tagView.totalPages }}</span><el-button :disabled="tagView.page >= tagView.totalPages" @click="loadTagsPage(tagView.page + 1)">{{ t('landing.nextPage') }}</el-button></div>
+            </template>
+            <div v-if="tagView.totalPages > 1" class="pager"><el-button :disabled="tagView.page <= 1" @click="loadTagsPage(tagView.page - 1)">{{ t('landing.prevPage') }}</el-button><span>{{ tagView.page }} / {{ tagView.totalPages }}</span><el-button :disabled="tagView.page >= tagView.totalPages" @click="loadTagsPage(tagView.page + 1)">{{ t('landing.nextPage') }}</el-button></div>
           </div>
         </div>
       </section>
@@ -83,7 +101,7 @@
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
-import { Box, Search, Position, Monitor, CopyDocument, ArrowRight, ArrowLeft, ArrowDown, Moon, Sunny, Setting, CircleCheck, Star, Download, TopRight, Top } from '@element-plus/icons-vue'
+import { Box, Search, Position, Monitor, CopyDocument, ArrowRight, ArrowLeft, ArrowDown, Moon, Sunny, Setting, CircleCheck, Star, Download, TopRight, Top, Expand as Operation } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 import { getConfig, getEnabledRegistryConfigs, getGoConfig, getMenuItems, getSiteInfo, getLandingVisible, searchAllRegistries, searchRegistry, getImageTags } from '../services'
 import { sanitizeHtml } from '../lib/safeHtml'
@@ -244,6 +262,11 @@ function useImage(result) {
 }
 function canViewTags(result) { return ['ghcr', 'gcr', 'k8s', 'mcr', 'elastic', 'nvcr'].includes(result.registryId) || (result.tagsAvailable !== false && ['docker-hub', 'quay'].includes(result.registryId)) }
 const tagView = ref(null)
+const tagWidth = window.matchMedia('(max-width: 879px)')
+const compactTags = ref(tagWidth.matches)
+function updateTagLayout(event) { compactTags.value = event.matches }
+onMounted(() => tagWidth.addEventListener('change', updateTagLayout))
+onUnmounted(() => tagWidth.removeEventListener('change', updateTagLayout))
 const tagFilter = ref('')
 const expandedArch = reactive({})
 const tagNameOf = tag => typeof tag === 'string' ? tag : tag.name
@@ -419,15 +442,30 @@ details[open] summary .el-icon { transform: rotate(180deg); }
 .public-footer a { display: flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
 .icp-link { color: var(--muted); }
 .back-top { position: fixed; right: 24px; bottom: 24px; background: var(--md-primary-container); box-shadow: var(--shadow-hover); }
-@media (max-width: 1000px) { .registry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .public-header .text-button { display: none; } .public-main { padding-top: 24px; } }
+.public-menu .menu-symbol { display: none; }
+.header-actions { white-space: nowrap; }
+.tag-panel h2, .image-description { overflow-wrap: anywhere; }
+.tag-cards .admin-record-head { align-items: center; margin-bottom: 8px; }
+.tag-cards .admin-record-head .el-button { min-height: 44px; flex-shrink: 0; }
+.tag-cards .admin-record-fields { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1000px) {
+  .registry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-menu .menu-symbol { display: inline-flex; }
+  .public-menu span, .public-menu .menu-caret { display: none; }
+  .header-actions .public-menu { width: 40px; height: 40px; font-size: 20px; color: var(--fg-2); }
+  .public-main { padding-top: 24px; }
+}
 @media (max-width: 700px) {
-  .public-header { height: 72px; padding: 0 20px; }
+  .public-header { height: 64px; padding: 0 16px; gap: 4px; }
   .brand { font-size: 16px; gap: 8px; }
   .brand img { width: 32px; height: 32px; }
-  .header-actions { gap: 4px; }
+  .header-actions { gap: 0; }
   .header-actions .preview-chip, .header-actions .console-link .el-icon { display: none; }
   .console-link { padding: 8px 12px; font-size: 12px; }
-  .public-main { padding: 28px 20px 40px; }
+  .public-main { padding: 16px 16px 40px; }
+  .page-heading p { margin: 8px 0 20px; }
+  .category-nav { gap: 6px; margin-bottom: 20px; }
+  .category-nav button { min-height: 44px; padding: 8px 12px; }
   .page-heading h1 { font-size: 32px; letter-spacing: -1px; }
   .primary-tabs { gap: 0; }
   .primary-tabs button { flex: 1; justify-content: center; padding: 14px 6px; gap: 6px; font-size: 12px; }
@@ -442,12 +480,23 @@ details[open] summary .el-icon { transform: rotate(180deg); }
   .registry-enabled { display: none; }
   .search-controls { flex-direction: column; }
   .search-controls > .el-select { width: 100%; }
-  .search-controls form { gap: 8px; }
+  .search-controls form { gap: 8px; width: 100%; }
   .search-controls .filled-button { padding-inline: 16px; }
   .image-result { flex-direction: column; gap: 12px; }
-  .image-actions { flex-direction: row; justify-content: flex-start; }
+  .image-actions { flex-direction: row; justify-content: flex-start; flex-wrap: wrap; }
+  .pager { gap: 6px; flex-wrap: wrap; }
+  .image-actions button, .terminal-copy, .quick-copy button, .command-followup summary { min-height: 44px; }
   .docs-layout { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
   .docs-layout aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 0 0 20px; }
-  .public-footer { margin: 0 20px; }
+  .public-footer { margin: 0 16px; gap: 10px; flex-wrap: wrap; }
+}
+@media (max-width: 440px) {
+  .public-header { padding-inline: 12px; }
+  .console-link span { display: none; }
+  .header-actions .console-link .el-icon { display: inline-flex; }
+  .console-link { width: 40px; height: 40px; justify-content: center; padding: 0; font-size: 19px; border: none; }
+  .registry-grid { grid-template-columns: 1fr; }
+  .search-section, .accelerator-form, .command-body, .command-followup { padding: 16px; }
+  .search-controls .filled-button { padding-inline: 12px; }
 }
 </style>

@@ -153,6 +153,11 @@ a { color: var(--md-primary); }
 .el-input .el-input__wrapper, .el-select .el-select__wrapper { min-height: 56px; background: transparent; border-radius: 4px; padding-inline: 16px; box-shadow: 0 0 0 1px var(--md-outline) inset; }
 .el-input .el-input__wrapper:hover, .el-select .el-select__wrapper:hover { box-shadow: 0 0 0 1px var(--fg) inset; }
 .el-input .el-input__wrapper.is-focus, .el-select .el-select__wrapper.is-focused { box-shadow: 0 0 0 2px var(--md-primary) inset; }
+/* The wrapper owns focus for the whole combobox, including its search field. */
+.el-select__wrapper.is-focused .el-select__input:focus-visible { outline: none; }
+@media (forced-colors: active) {
+  .el-select__wrapper.is-focused { outline: 2px solid Highlight; }
+}
 .el-input .el-input__inner { height: 54px; font-size: 14px; color: var(--fg); }
 .el-textarea .el-textarea__inner { border-radius: 4px; background: transparent; padding: 16px; min-height: 112px; line-height: 1.7; font-size: 14px; color: var(--fg); box-shadow: 0 0 0 1px var(--md-outline) inset; }
 .el-textarea .el-textarea__inner:focus { box-shadow: 0 0 0 2px var(--md-primary) inset; outline: none; }
@@ -259,7 +264,7 @@ a { color: var(--md-primary); }
   /* Element Plus reserves the desktop label width on action rows using an inline margin. */
   .admin-main .el-form:not(.el-form--label-top) > .el-form-item > .el-form-item__content { margin-left: 0 !important; }
 
-  :is(.admin-main, .login-wrap) :is(.el-input, .el-textarea, .el-select) :is(input.el-input__inner, textarea.el-textarea__inner, input.el-select__input) { font-size: 16px; }
+  :is(.el-input, .el-textarea, .el-select) :is(input.el-input__inner, textarea.el-textarea__inner, input.el-select__input) { font-size: 16px; }
   .admin-main .el-dialog { max-width: calc(100% - 24px); padding: 16px; }
   .admin-main .el-dialog .dialog-footer { flex-wrap: wrap; }
   .admin-main .el-dialog .dialog-footer .el-button + .el-button { margin-left: 0; }

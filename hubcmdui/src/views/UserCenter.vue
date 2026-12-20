@@ -7,8 +7,7 @@
       </div>
     </div>
 
-    <el-row :gutter="16">
-      <el-col :xs="24" :sm="10" class="profile-column">
+    <div class="account-layout">
         <el-card shadow="never" class="profile">
           <div class="avatar"><el-icon><User /></el-icon></div>
           <h3>{{ info.username || '-' }}</h3>
@@ -20,12 +19,10 @@
             <li><span>{{ t('user.createdAt') }}</span><b>{{ info.createdAt || t('user.unknown') }}</b></li>
           </ul>
         </el-card>
-      </el-col>
-
-      <el-col :xs="24" :sm="14">
+      <div>
         <el-card shadow="never">
           <template #header><span>{{ t('user.changePasswordTitle') }}</span></template>
-          <el-form label-width="100px" :model="pw">
+          <el-form label-position="top" :model="pw">
             <el-form-item :label="t('user.currentPassword')"><el-input v-model="pw.currentPassword" type="password" show-password /></el-form-item>
             <el-form-item :label="t('user.newPassword')"><el-input v-model="pw.newPassword" type="password" show-password :placeholder="t('user.newPasswordPlaceholder')" /></el-form-item>
             <el-form-item>
@@ -36,7 +33,7 @@
 
         <el-card shadow="never" class="uname">
           <template #header><span>{{ t('user.changeUsernameTitle') }}</span></template>
-          <el-form label-width="100px" :model="un">
+          <el-form label-position="top" :model="un">
             <el-form-item :label="t('user.newUsername')"><el-input v-model="un.newUsername" :placeholder="t('user.newUsernamePlaceholder')" /></el-form-item>
             <el-form-item :label="t('user.confirmPassword')"><el-input v-model="un.password" type="password" show-password /></el-form-item>
             <el-form-item>
@@ -44,8 +41,8 @@
             </el-form-item>
           </el-form>
         </el-card>
-      </el-col>
-    </el-row>
+      </div>
+    </div>
 
     <!-- 修改成功 → 5 秒后强制重新登录 -->
     <el-dialog
@@ -212,7 +209,9 @@ onBeforeUnmount(() => { if (relTimer) clearInterval(relTimer) })
 .page-head { margin-bottom: 16px; }
 .page-head h2 { margin: 0 0 4px; }
 .muted { color: var(--muted); margin: 0; font-size: 13px; }
-.profile { text-align: center; }
+.page { container-type: inline-size; }
+.account-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 16px; }
+.profile { text-align: center; overflow-wrap: anywhere; }
 .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--md-primary-container); color: var(--md-on-primary-container); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 30px; }
 .profile h3 { margin: 0; }
 .role { color: var(--muted); margin: 4px 0 16px; text-transform: capitalize; }
@@ -220,10 +219,10 @@ onBeforeUnmount(() => { if (relTimer) clearInterval(relTimer) })
 .stats li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .stats span { color: var(--muted); }
 .uname { margin-top: 16px; }
-@media (max-width: 767px) {
-  .profile-column { margin-bottom: 16px; }
-  .stats li { gap: 12px; }
-  .stats li b { overflow-wrap: anywhere; text-align: end; }
+.stats li { gap: 12px; }
+.stats li b { overflow-wrap: anywhere; text-align: end; }
+@container (max-width: 680px) {
+  .account-layout { grid-template-columns: minmax(0, 1fr); }
   .page .el-form .el-button { width: 100%; min-height: 44px; }
 }
 :deep(.el-card) { background: var(--bg-card); border-color: var(--border); }

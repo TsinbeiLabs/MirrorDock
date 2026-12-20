@@ -398,6 +398,7 @@ onMounted(load)
 .page-head h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.3; }
 .page-head p { max-width: 720px; margin: 0; font-size: 13px; line-height: 1.6; }
 .head-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.head-actions .el-button + .el-button { margin-left: 0; }
 
 .refresh-button,
 .save-button {

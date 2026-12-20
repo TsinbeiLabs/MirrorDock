@@ -162,6 +162,11 @@ function onCommand(code) {
 .lang-toggle--default .lang-icon { font-size: 16px; }
 .lang-toggle--default .lang-text { font-weight: 500; }
 .lang-toggle--default .caret { font-size: 10px; opacity: 0.7; }
+@media (max-width: 700px) {
+  .lang-toggle--default { width: 40px; justify-content: center; padding: 0; }
+  .lang-toggle--default .lang-text, .lang-toggle--default .caret { display: none; }
+  .lang-toggle--default .lang-icon { width: 19px; height: 19px; }
+}
 
 /* ===== nav：导航胶囊（公开页用，与 .hd-pill 完全同款视觉语言） ===== */
 .lang-toggle--nav {

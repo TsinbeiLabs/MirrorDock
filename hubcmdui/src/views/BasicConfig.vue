@@ -415,6 +415,8 @@ onMounted(() => {
 }
 .reg-domain { color: var(--muted); font-size: 12px; margin-top: 2px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 @media (max-width: 600px) {
+  .section-head { flex-wrap: wrap; }
+  .section-head > .el-button { width: 100%; min-height: 44px; }
   .reg-card { padding: 12px; }
   .reg-domain { overflow-wrap: anywhere; }
 }

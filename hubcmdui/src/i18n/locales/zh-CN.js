@@ -2,6 +2,7 @@
 export default {
   notFound: { title: '找不到这个页面', description: '请检查地址，或前往资源目录查找镜像入口。', home: '返回首页', resources: '浏览资源目录' },
   resources: {
+    searchService: '搜索服务名称或路径', noService: '没有匹配的服务',
     title: '开发资源加速', subtitle: '容器镜像、软件包、学术资源、字体与前端依赖。',
     categories: { containers: '容器镜像', packages: '软件包', academic: '学术科研', fonts: '字体', libraries: '前端库', source: '源码与 API', avatars: '头像与图标' },
     path: '资源路径', address: '代理地址', usage: '使用配置',
