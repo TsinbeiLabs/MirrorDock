@@ -80,18 +80,20 @@ test('academic redirects cannot target unrelated storage buckets or a credential
 });
 
 test('Julia registry discovery and archive redirects keep the client on the configured package server', async t => {
-  const base = await start(t, async url => {
+  const base = await start(t, async (url, { headers }) => {
     switch (url.href) {
       case 'https://us-east.pkg.julialang.org/registries': return Response.redirect('https://us-east.pkg.julialang.org/registries.conservative');
       case 'https://us-east.pkg.julialang.org/registries.conservative': return new Response('/registry/general/hash\n');
       case 'https://us-east.pkg.julialang.org/registry/general/hash': return Response.redirect('https://storage.julialang.net/registry/general/hash');
-      case 'https://storage.julialang.net/registry/general/hash': return new Response('archive');
+      case 'https://storage.julialang.net/registry/general/hash':
+        if (headers.get('user-agent') === 'Python-urllib/3.8') return new Response(null, { status: 403 });
+        return new Response('archive');
       default: throw new Error('Unexpected Julia URL');
     }
   });
   const server = base + '/packages/julia';
   const index = await fetch(server + '/registries');
-  const archive = await fetch(server + (await index.text()).trim());
+  const archive = await fetch(server + (await index.text()).trim(), { headers: { 'User-Agent': 'Python-urllib/3.8' } });
   assert.equal(archive.url, server + '/storage/registry/general/hash');
   assert.equal(await archive.text(), 'archive');
 });

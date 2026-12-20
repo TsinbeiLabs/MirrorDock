@@ -178,7 +178,9 @@ function createResourceGateway({ fetch: upstreamFetch = globalThis.fetch } = {})
     if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) { res.writeHead(400); res.end('Invalid resource path'); return true; }
     const headers = new Headers({ 'accept-encoding': 'identity' });
     for (const key of requestHeaders) if (req.headers[key]) headers.set(key, req.headers[key]);
-    if (route.category === 'academic' || route.id === 'bioconductor') headers.set('user-agent', 'MirrorDock/1.0');
+    if (route.category === 'academic' || route.id === 'bioconductor' || route.id === 'julia-storage') {
+      headers.set('user-agent', 'MirrorDock/1.0');
+    }
     const directoryRequest = route.directory && incoming.pathname.endsWith('/');
     if (directoryRequest) {
       headers.delete('if-none-match');
