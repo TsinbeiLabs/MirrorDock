@@ -37,8 +37,8 @@
         <div class="command-panel surface" :class="{ 'has-command': commands.length }">
           <div class="command-toolbar"><span><el-icon><Monitor /></el-icon>{{ t('md3.commandReady') }}</span><span class="terminal-label">Docker CLI</span></div>
           <template v-if="commands.length">
-            <div class="command-body"><span class="command-comment"># {{ registryName }}</span><div class="terminal-line"><span class="prompt" aria-hidden="true">$</span><code>{{ commands[0].text }}</code></div><button class="terminal-copy" :aria-label="t('landing.copyQuickCommands')" @click="copyCmd(quickCmds[0].text)"><el-icon><CopyDocument /></el-icon>{{ t('landing.copyQuickCommands') }}</button></div>
-            <div class="command-followup"><div class="followup-title">{{ t('md3.commandMore') }}</div><details v-for="c in commands.slice(1)" :key="c.type"><summary>{{ c.label }}<el-icon><ArrowDown /></el-icon></summary><div class="followup-code"><code>{{ c.text }}</code><button class="icon-button" :aria-label="t('common.copy')" @click="copyCmd(c.text)"><el-icon><CopyDocument /></el-icon></button></div></details>
+            <div class="command-body"><span class="command-comment"># {{ registryName }}</span><div class="terminal-line"><span class="prompt" aria-hidden="true">$</span><pre>{{ quickCmds[0].text }}</pre></div><button class="terminal-copy" :aria-label="t('landing.copyQuickCommands')" @click="copyCmd(quickCmds[0].text)"><el-icon><CopyDocument /></el-icon>{{ t('landing.copyQuickCommands') }}</button></div>
+            <div class="command-followup"><div class="followup-title">{{ t('md3.commandMore') }}</div><details v-for="c in commands.filter(command => command.type === 'original')" :key="c.type"><summary>{{ c.label }}<el-icon><ArrowDown /></el-icon></summary><div class="followup-code"><code>{{ c.text }}</code><button class="icon-button" :aria-label="t('common.copy')" @click="copyCmd(c.text)"><el-icon><CopyDocument /></el-icon></button></div></details>
               <div class="quick-copy"><span>{{ t('landing.quickExecTitle') }}</span><button v-for="q in quickCmds" :key="q.os" @click="copyCmd(q.text)">{{ q.os }}</button></div>
             </div>
           </template>
@@ -377,7 +377,7 @@ label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); 
 .command-body { padding: 28px; background: var(--md-primary-container); position: relative; }
 .command-comment { font-size: 12px; color: var(--muted); }
 .terminal-line { display: flex; gap: 14px; align-items: flex-start; margin-top: 20px; }
-.terminal-line code { font-size: 16px; color: var(--md-on-primary-container); line-height: 1.8; overflow-wrap: anywhere; }
+.terminal-line pre { margin: 0; flex: 1; min-width: 0; font: 16px/1.8 Consolas, "SFMono-Regular", monospace; color: var(--md-on-primary-container); white-space: pre-wrap; overflow-wrap: anywhere; }
 .prompt { color: var(--md-primary); font-family: Consolas, monospace; line-height: 1.8; }
 .terminal-copy { display: flex; gap: 8px; align-items: center; background: var(--bg-card); color: var(--md-primary); border: 0; border-radius: 999px; padding: 8px 14px; margin: 24px 0 0 auto; font-size: 12px; }
 .command-followup { padding: 24px 28px; }
