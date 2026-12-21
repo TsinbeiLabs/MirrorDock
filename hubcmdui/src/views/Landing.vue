@@ -37,7 +37,7 @@
         <div class="command-panel surface" :class="{ 'has-command': commands.length }">
           <div class="command-toolbar"><span><el-icon><Monitor /></el-icon>{{ t('md3.commandReady') }}</span><span class="terminal-label">Docker CLI</span></div>
           <template v-if="commands.length">
-            <div class="command-body"><span class="command-comment"># {{ registryName }}</span><div class="terminal-line"><span class="prompt" aria-hidden="true">$</span><pre>{{ quickCmds[0].text }}</pre></div><button class="terminal-copy" :aria-label="t('landing.copyQuickCommands')" @click="copyCmd(quickCmds[0].text)"><el-icon><CopyDocument /></el-icon>{{ t('landing.copyQuickCommands') }}</button></div>
+            <div class="command-body"><span class="command-comment"># {{ registryName }}</span><div class="terminal-line"><span class="prompt" aria-hidden="true">$</span><pre>{{ quickCommandText }}</pre></div><button class="terminal-copy" :aria-label="t('landing.copyQuickCommands')" @click="copyCmd(quickCommandText)"><el-icon><CopyDocument /></el-icon>{{ t('landing.copyQuickCommands') }}</button></div>
             <div class="command-followup"><div class="followup-title">{{ t('md3.commandMore') }}</div><details v-for="c in commands.filter(command => command.type === 'original')" :key="c.type"><summary>{{ c.label }}<el-icon><ArrowDown /></el-icon></summary><div class="followup-code"><code>{{ c.text }}</code><button class="icon-button" :aria-label="t('common.copy')" @click="copyCmd(c.text)"><el-icon><CopyDocument /></el-icon></button></div></details>
               <div class="quick-copy"><span>{{ t('landing.quickExecTitle') }}</span><button v-for="q in quickCmds" :key="q.os" @click="copyCmd(q.text)">{{ q.os }}</button></div>
             </div>
@@ -136,6 +136,9 @@ const quickCmds = computed(() => {
   const selected = commands.value.filter(c => c.type !== 'original').map(c => c.text)
   return [{ os: 'Linux', text: selected.join('\n') }, { os: 'Windows', text: selected.join('\r\n') }, { os: 'Mac', text: selected.join('\n') }]
 })
+const clientPlatform = String(globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || globalThis.navigator?.userAgent || '')
+const clientLineEnding = /win/i.test(clientPlatform) ? '\r\n' : '\n'
+const quickCommandText = computed(() => commands.value.filter(command => command.type !== 'original').map(command => command.text).join(clientLineEnding))
 const upstreamHosts = { 'docker-hub': 'docker.io', ghcr: 'ghcr.io', gcr: 'gcr.io', quay: 'quay.io', k8s: 'registry.k8s.io', mcr: 'mcr.microsoft.com', elastic: 'docker.elastic.co', nvcr: 'nvcr.io' }
 const registryBrands = {
   'docker-hub': { icon: 'fab fa-docker', color: '#2496ed' },
