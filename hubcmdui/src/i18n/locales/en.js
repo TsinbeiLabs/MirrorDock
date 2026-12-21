@@ -430,7 +430,7 @@ export default {
     "accelCmdTitle": "Acceleration Commands",
     "detected": "Detected ",
     "image": " image",
-    "quickExecTitle": "Quick execution: Copy the three commands 「Proxy Pull → Rename → Remove Proxy」 and run them in order to rename back to the original image name",
+    "quickExecTitle": "Quick execution: Copy the three commands 「Proxy Pull → Rename → Remove Proxy」 and run them in order to rename back to the original image name", "copyQuickCommands": "Copy three commands",
     "enterImageToStart": "Enter an image name above and click 「{cmd}」 to start",
     "fastPull": "High-Speed Pull",
     "fastPullDesc": "Accelerate Docker image pulling through an optimized proxy network",

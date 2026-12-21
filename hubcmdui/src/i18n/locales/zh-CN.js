@@ -430,7 +430,7 @@ export default {
     "accelCmdTitle": "加速命令",
     "detected": "检测到 ",
     "image": " 镜像",
-    "quickExecTitle": "快捷执行：复制「代理拉取 → 重命名 → 删除代理」三条命令，依次执行即可重命名为原始镜像名",
+    "quickExecTitle": "快捷执行：复制「代理拉取 → 重命名 → 删除代理」三条命令，依次执行即可重命名为原始镜像名", "copyQuickCommands": "复制三条命令",
     "enterImageToStart": "在上方输入镜像名称，点击「{cmd}」开始",
     "fastPull": "高速拉取",
     "fastPullDesc": "通过优化的代理网络，加速 Docker 镜像拉取",

@@ -37,7 +37,7 @@
         <div class="command-panel surface" :class="{ 'has-command': commands.length }">
           <div class="command-toolbar"><span><el-icon><Monitor /></el-icon>{{ t('md3.commandReady') }}</span><span class="terminal-label">Docker CLI</span></div>
           <template v-if="commands.length">
-            <div class="command-body"><span class="command-comment"># {{ registryName }}</span><div class="terminal-line"><span class="prompt" aria-hidden="true">$</span><code>{{ commands[0].text }}</code></div><button class="terminal-copy" @click="copyCmd(commands[0].text)"><el-icon><CopyDocument /></el-icon>{{ t('common.copy') }}</button></div>
+            <div class="command-body"><span class="command-comment"># {{ registryName }}</span><div class="terminal-line"><span class="prompt" aria-hidden="true">$</span><code>{{ commands[0].text }}</code></div><button class="terminal-copy" :aria-label="t('landing.copyQuickCommands')" @click="copyCmd(quickCmds[0].text)"><el-icon><CopyDocument /></el-icon>{{ t('landing.copyQuickCommands') }}</button></div>
             <div class="command-followup"><div class="followup-title">{{ t('md3.commandMore') }}</div><details v-for="c in commands.slice(1)" :key="c.type"><summary>{{ c.label }}<el-icon><ArrowDown /></el-icon></summary><div class="followup-code"><code>{{ c.text }}</code><button class="icon-button" :aria-label="t('common.copy')" @click="copyCmd(c.text)"><el-icon><CopyDocument /></el-icon></button></div></details>
               <div class="quick-copy"><span>{{ t('landing.quickExecTitle') }}</span><button v-for="q in quickCmds" :key="q.os" @click="copyCmd(q.text)">{{ q.os }}</button></div>
             </div>
